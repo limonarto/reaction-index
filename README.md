@@ -2,6 +2,19 @@
 
 stan twitter reaction pics and clips, searchable. a static site on github pages.
 
+## the editor
+
+go to `/admin.html` on the site (kissoflife82.github.io/reaction-index/admin.html). it's a spreadsheet of every reaction:
+
+- drop in a whole folder of pics and clips: each becomes a new row
+- type straight into the cells to name, tag and link them. arrow keys move up and down
+- tick rows to add or remove tags, set who, or delete in bulk
+- "needs tags" shows only untagged rows
+- import csv (columns `file,name,who,tags,use,src`, matched by file name) to fill in lots at once, export csv to get a copy
+- "save" commits everything to this repo in one go. the site updates about a minute later
+
+signing in needs a fine-grained github token with **contents: read and write** on this repo only. it's kept in that browser only.
+
 ## adding reactions
 
 the "add a reaction" form on the site works two ways:

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>editor · reaction index</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='white' text-anchor='middle'%3Eri%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#1f2bff;--ink:#0d1033;--soft:#5b5f86;--line:#e3e5f5;--tint:#f1f2ff;--red:#e5173f;--new:#fff7c2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.4 "Schibsted Grotesk",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.u{text-decoration:underline;text-underline-offset:3px}
+
+header{background:var(--blue);color:#fff;padding:14px max(16px,2vw);display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font:800 26px/.9 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0}
+header h1 a{text-decoration:none}
+header .sp{flex:1}
+header .st{font-size:13px;opacity:.8}
+.b{min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:700;background:#fff;color:var(--blue)}
+.b:hover{background:#ffe94d}
+.b:disabled{opacity:.45;cursor:default;background:#fff}
+.b.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.b.ghost:hover{background:rgba(255,255,255,.12)}
+.b.dark{background:var(--blue);color:#fff}
+.b.dark:hover{background:#000}
+.b.warn{background:var(--red);color:#fff}
+
+.tools{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:12px max(16px,2vw);border-bottom:1px solid var(--line);position:sticky;top:66px;background:#fff;z-index:4}
+.tools input[type=search]{min-height:38px;border:0;background:var(--tint);padding:0 12px;width:min(300px,100%);font-size:15px;outline-offset:0}
+.tools label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.tools .n{color:var(--soft);font-size:13px}
+.bulk{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--tint);padding:6px 10px}
+.bulk.on{display:flex}
+.bulk input{min-height:34px;border:1px solid var(--line);background:#fff;padding:0 8px;width:150px}
+.bulk button{min-height:34px;padding:0 10px;background:#fff;box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue);font-weight:600}
+.bulk button:hover{background:var(--blue);color:#fff}
+
+.drop{margin:14px max(16px,2vw);border:2px dashed #b9bdf5;min-height:84px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:center;color:var(--soft);padding:12px;cursor:pointer}
+.drop.on{border-color:var(--blue);background:var(--tint);color:var(--blue)}
+.drop strong{color:var(--blue)}
+
+.wrap{overflow-x:auto;padding:0 max(16px,2vw) 80px}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th{position:sticky;top:0;background:#fff;text-align:left;font-weight:700;font-size:13px;color:var(--soft);padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th button{font-weight:700;color:var(--soft)}
+th button[aria-sort]{color:var(--ink)}
+td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:middle}
+tr.new td{background:var(--new)}
+tr.del td{background:#ffe3e8;opacity:.6}
+tr.del td input:not([type=checkbox]){text-decoration:line-through}
+tr.sel td{box-shadow:inset 0 0 0 9999px rgba(31,43,255,.06)}
+td input:not([type=checkbox]){width:100%;border:0;background:transparent;padding:7px 6px;min-height:36px;font-size:14px}
+td input:not([type=checkbox]):hover{background:var(--tint)}
+td input:not([type=checkbox]):focus{background:#fff;outline:2px solid var(--blue);outline-offset:-2px}
+td input.empty{background:repeating-linear-gradient(-45deg,transparent 0 6px,#f4f5ff 6px 12px)}
+td input.bad{outline:2px solid var(--red);outline-offset:-2px}
+.thumb{width:64px;height:64px;background:var(--tint);display:block;object-fit:cover}
+.fn{font-size:12px;color:var(--soft);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
+.c-sel{width:34px}.c-th{width:76px}.c-name{width:22%}.c-who{width:12%}.c-tags{width:20%}.c-use{width:18%}.c-src{width:16%}.c-x{width:60px}
+.x{color:var(--soft);font-size:13px;min-height:32px}
+.x:hover{color:var(--red)}
+.empty-st{padding:60px max(16px,2vw);max-width:640px}
+.empty-st h2{font:800 34px/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0 0 10px}
+
+dialog{border:0;padding:24px;max-width:min(620px,100vw - 20px);color:var(--ink)}
+dialog::backdrop{background:rgba(16,24,170,.85)}
+dialog h2{font:800 32px/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0 0 12px;color:var(--blue)}
+dialog ol{padding-left:20px;display:grid;gap:8px;margin:0 0 16px}
+dialog input{width:100%;min-height:44px;border:0;background:var(--tint);padding:0 12px;font-size:16px;margin:6px 0 12px}
+dialog .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.note{font-size:13px;color:var(--soft)}
+.err{color:var(--red)}
+code{background:var(--tint);padding:1px 5px;font-size:13px}
+@media(max-width:700px){header{position:static}.tools{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="./">reaction index</a> editor</h1>
+  <span class="st" id="st">not signed in</span>
+  <span class="sp"></span>
+  <button class="b ghost" id="discard" type="button" disabled>discard changes</button>
+  <button class="b" id="save" type="button" disabled>save</button>
+  <button class="b ghost" id="who" type="button">sign in</button>
+</header>
+
+<div class="tools">
+  <input type="search" id="q" placeholder="filter rows" aria-label="Filter rows">
+  <label><input type="checkbox" class="chk" id="fUntag"> needs tags</label>
+  <label><input type="checkbox" class="chk" id="fNew"> unsaved only</label>
+  <span class="n" id="cnt"></span>
+  <span class="sp" style="flex:1"></span>
+  <button class="u" type="button" id="csvIn">import csv</button>
+  <button class="u" type="button" id="csvOut">export csv</button>
+  <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+  <div class="bulk" id="bulk">
+    <strong id="selN"></strong>
+    <input id="bTag" placeholder="tags, comma separated" aria-label="Tags for selected rows">
+    <button type="button" id="bAdd">add tags</button>
+    <button type="button" id="bRem">remove tags</button>
+    <input id="bWho" placeholder="who / fandom" aria-label="Who for selected rows">
+    <button type="button" id="bSetWho">set who</button>
+    <button type="button" id="bDel">delete</button>
+    <button type="button" id="bClear">clear selection</button>
+  </div>
+</div>
+
+<label class="drop" id="drop" tabindex="0">
+  <span><strong>drop pics, gifs and clips here</strong> or click to choose. you can pick a whole folder's worth at once.</span>
+  <input type="file" id="files" multiple accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,video/quicktime" hidden>
+</label>
+
+<div class="wrap" id="wrap"></div>
+
+<dialog id="signin">
+  <h2>sign in with github</h2>
+  <p>the editor saves by committing to your repo, so it needs a github key that can write to it. the key stays in this browser only.</p>
+  <ol>
+    <li>open <a id="tokLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github → new fine-grained token</a></li>
+    <li>name it anything. under repository access pick <b>only select repositories</b> → <b id="repoName">reaction-index</b></li>
+    <li>under permissions → repository permissions set <b>contents</b> to <b>read and write</b></li>
+    <li>generate it, copy it, paste it here</li>
+  </ol>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub token">
+  <div class="row"><button class="b dark" id="tokGo" type="button">sign in</button><button class="u" type="button" id="tokCancel">cancel</button><span class="note" id="tokNote"></span></div>
+</dialog>
+
+<dialog id="csvHelp">
+  <h2>import csv</h2>
+  <p>columns: <code>file</code>, <code>name</code>, <code>who</code>, <code>tags</code>, <code>use</code>, <code>src</code>. the first row is the header. <code>file</code> is the file name you dropped in (like <code>taylor-gasp.jpg</code>) and is how rows are matched. tags go in one cell, separated by commas.</p>
+  <p class="note">only the cells you fill in are changed. export csv first to get a sheet with every row.</p>
+  <div class="row"><button class="b dark" id="csvPick" type="button">choose csv file</button><button class="u" type="button" id="csvCancel">cancel</button></div>
+</dialog>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'kissoflife82';
+const repo=location.hostname.endsWith('.github.io')?(location.pathname.split('/')[1]||owner+'.github.io'):'reaction-index';
+const API=`https://api.github.com/repos/${owner}/${repo}`;
+$('repoName').textContent=`${owner}/${repo}`;
+const TK='ri-token';
+let token='';try{token=localStorage.getItem(TK)||''}catch{}
+
+const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+const FIELDS=['name','who','tags','use','src'];
+const slug=t=>String(t||'reaction').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_-]+/g,'-').slice(0,50)||'reaction';
+const isVid=r=>/\.(mp4|webm|mov)$/i.test(r.file||r.orig||'');
+const tagStr=r=>(r.tags||[]).join(', ');
+const parseTags=s=>[...new Set(String(s).split(',').map(t=>t.trim().toLowerCase()).filter(Boolean))].slice(0,12);
+
+let rows=[],loadedIds=new Set(),base='',sel=new Set(),sortK='added',sortD=-1,busy=false,uid=0;
+const key=r=>r._k||(r._k='k'+(uid++));
+const snap=r=>JSON.stringify({name:r.name,who:r.who,tags:r.tags,use:r.use,src:r.src});
+const dirtyRow=r=>r._new||r._del||r._orig!==snap(r);
+const dirty=()=>rows.some(dirtyRow);
+
+function setSt(t,err){$('st').textContent=t;$('st').classList.toggle('err',!!err)}
+function gh(path,opt={}){
+  return fetch(path.startsWith('http')?path:API+path,{...opt,headers:{accept:'application/vnd.github+json',authorization:'Bearer '+token,'x-github-api-version':'2022-11-28',...(opt.body?{'content-type':'application/json'}:{}),...(opt.headers||{})}})
+    .then(async r=>{if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error((r.status===401?'that key was refused':r.status===403||r.status===404?'that key can’t reach '+owner+'/'+repo:e.message||'github error '+r.status))}return r.status===204?null:r.json()});
+}
+
+async function load(){
+  setSt('loading…');
+  let list;
+  if(token){
+    const info=await gh('');base=info.default_branch;
+    const f=await gh(`/contents/reactions.json?ref=${base}`,{headers:{accept:'application/vnd.github.raw+json'}}).catch(()=>null);
+    list=Array.isArray(f)?f:[];
+  }else{
+    list=await fetch('reactions.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);
+  }
+  rows=list.map(r=>({...r,tags:Array.isArray(r.tags)?r.tags:[]}));
+  rows.forEach(r=>r._orig=snap(r));
+  loadedIds=new Set(rows.map(r=>r.id));sel.clear();
+  setSt(token?`signed in · ${owner}/${repo}`:'view only, sign in to save');
+  render();
+}
+
+function visible(){
+  const q=$('q').value.trim().toLowerCase();
+  let v=rows.filter(r=>{
+    if($('fUntag').checked&&r.tags.length)return false;
+    if($('fNew').checked&&!dirtyRow(r))return false;
+    if(!q)return true;
+    return [r.name,r.who,r.use,r.src,r.file,r.orig,...r.tags].join(' ').toLowerCase().includes(q);
+  });
+  return v.sort((a,b)=>{
+    const A=sortK==='tags'?tagStr(a):String(a[sortK]??(a._new?'9999':'')),B=sortK==='tags'?tagStr(b):String(b[sortK]??(b._new?'9999':''));
+    return A.localeCompare(B)*sortD;
+  });
+}
+function src(r){return r._url||('media/'+encodeURIComponent(r.file))}
+function row(r){
+  const k=key(r),cls=[r._new?'new':'',r._del?'del':'',sel.has(k)?'sel':''].join(' ');
+  const th=isVid(r)?`<video class="thumb" src="${esc(src(r))}" muted preload="metadata"></video>`:`<img class="thumb" src="${esc(src(r))}" alt="" loading="lazy">`;
+  const inp=(f,v,ph)=>`<input data-f="${f}" value="${esc(v)}" placeholder="${ph}" class="${v?'':'empty'}" aria-label="${f}">`;
+  return `<tr data-k="${k}" class="${cls}">
+    <td><input type="checkbox" class="chk" data-sel ${sel.has(k)?'checked':''} aria-label="select row"></td>
+    <td>${th}<div class="fn" title="${esc(r.file||r.orig)}">${esc(r.file||r.orig)}</div></td>
+    <td>${inp('name',r.name,'name')}</td>
+    <td>${inp('who',r.who,'who')}</td>
+    <td>${inp('tags',tagStr(r),'tags, comma separated')}</td>
+    <td>${inp('use',r.use,'use it when…')}</td>
+    <td>${inp('src',r.src,'https://x.com/…')}</td>
+    <td><button class="x" type="button" data-x>${r._del?'undo':'delete'}</button></td>
+  </tr>`;
+}
+function render(){
+  const v=visible();
+  const H=(k,t)=>`<th class="c-${k}"><button type="button" data-sort="${k}" ${sortK===k?`aria-sort="${sortD>0?'ascending':'descending'}"`:''}>${t}${sortK===k?(sortD>0?' ↑':' ↓'):''}</button></th>`;
+  $('wrap').innerHTML=!rows.length?`<div class="empty-st"><h2>no reactions yet</h2><p>drop files in the box above to start. each one becomes a row you can name and tag, then press save.</p></div>`:
+    `<table><thead><tr><th class="c-sel"><input type="checkbox" class="chk" id="selAll" aria-label="select all shown"></th><th class="c-th">media</th>${H('name','name')}${H('who','who')}${H('tags','tags')}${H('use','use it when')}${H('src','original post')}<th class="c-x"></th></tr></thead><tbody>${v.map(row).join('')}</tbody></table>`;
+  counts();
+}
+function counts(){
+  const ch=rows.filter(dirtyRow).length,untag=rows.filter(r=>!r.tags.length&&!r._del).length;
+  $('cnt').textContent=`${rows.length} rows · ${untag} need tags${ch?` · ${ch} unsaved`:''}`;
+  $('save').disabled=!ch||busy;$('discard').disabled=!ch||busy;
+  $('save').textContent=ch?`save ${ch} change${ch>1?'s':''}`:'save';
+  $('bulk').classList.toggle('on',sel.size>0);$('selN').textContent=sel.size+' selected';
+  $('who').textContent=token?'sign out':'sign in';
+}
+const byK=k=>rows.find(r=>r._k===k);
+
+$('wrap').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  const r=byK(t.closest('tr').dataset.k);
+  if(f==='tags')r.tags=parseTags(t.value);else r[f]=f==='src'?t.value.trim():t.value;
+  if(f==='name'||f==='who')r[f]=t.value.toLowerCase();
+  t.classList.toggle('empty',!t.value);
+  t.classList.toggle('bad',f==='src'&&!!t.value.trim()&&!/^https:\/\//i.test(t.value.trim()));
+  t.closest('tr').classList.toggle('new',!!r._new);
+  counts();
+});
+$('wrap').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='selAll'){visible().forEach(r=>t.checked?sel.add(key(r)):sel.delete(key(r)));render();return}
+  if(t.dataset.sel!==undefined){const k=t.closest('tr').dataset.k;t.checked?sel.add(k):sel.delete(k);t.closest('tr').classList.toggle('sel',t.checked);counts()}
+  if(t.dataset.f==='tags'){const r=byK(t.closest('tr').dataset.k);t.value=tagStr(r)}
+});
+$('wrap').addEventListener('click',e=>{
+  const s=e.target.closest('[data-sort]');
+  if(s){const k=s.dataset.sort;sortD=sortK===k?-sortD:1;sortK=k;render();return}
+  if(e.target.closest('[data-x]')){
+    const r=byK(e.target.closest('tr').dataset.k);
+    if(r._new){rows=rows.filter(x=>x!==r);sel.delete(r._k)}else r._del=!r._del;
+    render();
+  }
+});
+// arrow keys move between cells like a sheet
+$('wrap').addEventListener('keydown',e=>{
+  const t=e.target;if(!t.dataset.f||!['ArrowUp','ArrowDown','Enter'].includes(e.key))return;
+  const tr=t.closest('tr'),next=(e.key==='ArrowUp'?tr.previousElementSibling:tr.nextElementSibling);
+  if(next){e.preventDefault();next.querySelector(`[data-f="${t.dataset.f}"]`)?.focus()}
+});
+['q','fUntag','fNew'].forEach(id=>$(id).addEventListener('input',render));
+
+// bulk actions
+const selRows=()=>rows.filter(r=>sel.has(r._k));
+$('bAdd').onclick=()=>{const t=parseTags($('bTag').value);if(!t.length)return;selRows().forEach(r=>r.tags=parseTags([...r.tags,...t].join(',')));render()};
+$('bRem').onclick=()=>{const t=parseTags($('bTag').value);if(!t.length)return;selRows().forEach(r=>r.tags=r.tags.filter(x=>!t.includes(x)));render()};
+$('bSetWho').onclick=()=>{const w=$('bWho').value.trim().toLowerCase();selRows().forEach(r=>r.who=w);render()};
+$('bDel').onclick=()=>{selRows().forEach(r=>{if(r._new)rows=rows.filter(x=>x!==r);else r._del=true});sel.clear();render()};
+$('bClear').onclick=()=>{sel.clear();render()};
+
+// adding files
+function addFiles(list){
+  let skipped=0;
+  for(const f of list){
+    const ext=EXT[f.type];
+    if(!ext||f.size>50*1024*1024){skipped++;continue}
+    const name=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().toLowerCase().slice(0,90);
+    const r={name,who:'',tags:[],use:'',src:'',orig:f.name,_new:f,_ext:ext,_url:URL.createObjectURL(f)};
+    rows.unshift(r);
+  }
+  render();
+  if(skipped)setSt(`${skipped} file${skipped>1?'s were':' was'} skipped: only png, jpg, gif, webp, mp4, webm or mov under 50 MB`,true);
+}
+$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('files').click()}});
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('on')});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('on'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');addFiles(e.dataTransfer.files)});
+
+// csv
+function parseCSV(t){
+  const out=[];let row=[],cell='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);out.push(row);row=[];cell=''}
+    else cell+=c}
+  if(cell||row.length){row.push(cell);out.push(row)}
+  return out.filter(r=>r.some(x=>x.trim()));
+}
+$('csvIn').onclick=()=>$('csvHelp').showModal();
+$('csvCancel').onclick=()=>$('csvHelp').close();
+$('csvPick').onclick=()=>$('csvFile').click();
+$('csvFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const [head,...data]=parseCSV(await f.text());
+  const h=(head||[]).map(x=>x.trim().toLowerCase()),fi=h.indexOf('file');
+  $('csvHelp').close();
+  if(fi<0){setSt('that csv has no “file” column',true);return}
+  let hit=0,miss=0;
+  for(const d of data){
+    const fn=(d[fi]||'').trim().toLowerCase();
+    const r=rows.find(r=>(r.file||'').toLowerCase()===fn||(r.orig||'').toLowerCase()===fn);
+    if(!r){miss++;continue}hit++;
+    FIELDS.forEach(k=>{const i=h.indexOf(k);if(i<0)return;const v=(d[i]||'').trim();if(!v)return;
+      if(k==='tags')r.tags=parseTags(v);else if(k==='src'){if(/^https:\/\//i.test(v))r.src=v}else r[k]=v.toLowerCase().slice(0,k==='use'?160:90)});
+  }
+  render();setSt(`csv: updated ${hit} row${hit===1?'':'s'}${miss?`, ${miss} didn’t match any file`:''}`,!!miss&&!hit);
+};
+$('csvOut').onclick=()=>{
+  const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  const lines=[['file','name','who','tags','use','src'].join(','),...rows.filter(r=>!r._del).map(r=>[r.file||r.orig,r.name,r.who,tagStr(r),r.use,r.src].map(v=>q(String(v||''))).join(','))];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='reactions.csv';a.click();
+};
+
+// sign in
+$('who').onclick=()=>{
+  if(token){if(dirty()&&!confirm('you have unsaved changes. sign out anyway?'))return;token='';try{localStorage.removeItem(TK)}catch{}load();return}
+  $('tok').value='';$('tokNote').textContent='';$('signin').showModal();
+};
+$('tokCancel').onclick=()=>$('signin').close();
+$('tokGo').onclick=async()=>{
+  const t=$('tok').value.trim();if(!t)return;
+  token=t;$('tokNote').textContent='checking…';
+  try{
+    const info=await gh('');
+    if(!info.permissions?.push)throw new Error('that key can read the repo but not write to it. set contents to read and write.');
+    try{localStorage.setItem(TK,t)}catch{}
+    $('signin').close();
+    const keep=rows.filter(r=>r._new);await load();rows.unshift(...keep);render();
+  }catch(err){token='';$('tokNote').textContent=err.message;$('tokNote').classList.add('err')}
+};
+
+$('discard').onclick=()=>{if(confirm('throw away every unsaved change?'))load()};
+addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+
+// save: one commit with new media, deletions and the updated reactions.json
+const b64=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(f)});
+$('save').onclick=async()=>{
+  if(!token){$('signin').showModal();return}
+  const bad=rows.find(r=>!r._del&&r.src&&!/^https:\/\//i.test(r.src));
+  if(bad){setSt(`fix the post link on “${bad.name}”: it has to start with https://`,true);return}
+  const noname=rows.find(r=>!r._del&&!String(r.name).trim());
+  if(noname){setSt('every row needs a name',true);return}
+  busy=true;counts();
+  try{
+    setSt('checking for changes on github…');
+    const ref=await gh(`/git/ref/heads/${base}`),head=ref.object.sha;
+    const commit=await gh(`/git/commits/${head}`);
+    const remote=await gh(`/contents/reactions.json?ref=${head}`,{headers:{accept:'application/vnd.github.raw+json'}}).catch(()=>[]);
+    // keep anything added on github since this page loaded (for example by the approval action)
+    const extra=(Array.isArray(remote)?remote:[]).filter(r=>!loadedIds.has(r.id)&&!rows.some(x=>x.id===r.id));
+    const taken=new Set([...rows.map(r=>r.id),...extra.map(r=>r.id)].filter(Boolean));
+    const tree=[];
+    const news=rows.filter(r=>r._new);
+    let i=0;
+    for(const r of news){
+      i++;setSt(`uploading ${i} of ${news.length}…`);
+      let id=slug(r.name),n=2;while(taken.has(id))id=`${slug(r.name)}-${n++}`;taken.add(id);
+      const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(r._new),encoding:'base64'})});
+      r.id=id;r.file=`${id}.${r._ext}`;r.added=new Date().toISOString();
+      tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:blob.sha});
+    }
+    for(const r of rows.filter(r=>r._del&&r.file))tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:null});
+    const out=[...rows.filter(r=>!r._del),...extra].map(r=>{const o={id:r.id,name:String(r.name).trim(),who:r.who||'',tags:r.tags||[],use:r.use||'',src:r.src||'',file:r.file,added:r.added||new Date().toISOString()};if(r.issue)o.issue=r.issue;return o});
+    tree.push({path:'reactions.json',mode:'100644',type:'blob',content:JSON.stringify(out,null,1)+'\n'});
+    setSt('saving…');
+    const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree})});
+    const ch=rows.filter(dirtyRow).length;
+    const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:`editor: ${news.length?news.length+' added, ':''}${ch} change${ch>1?'s':''}`,tree:t.sha,parents:[head]})});
+    await gh(`/git/refs/heads/${base}`,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
+    // keep local previews for new files until github pages finishes deploying
+    rows=rows.filter(r=>!r._del).concat(extra.map(r=>({...r,tags:r.tags||[]})));
+    rows.forEach(r=>{delete r._new;r._orig=snap(r)});
+    loadedIds=new Set(rows.map(r=>r.id));sel.clear();
+    setSt(`saved. the site updates in about a minute.`);
+  }catch(err){setSt('not saved: '+err.message,true)}
+  busy=false;render();
+};
+
+load().catch(err=>{setSt(err.message,true);token='';render()});
+}
+</script>
+</body>
+</html>
