@@ -12,24 +12,24 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='white' text-anchor='middle'%3Eri%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--blue:#1f2bff;--deep:#1420c9;--ink:#fff;--soft:rgba(255,255,255,.66);--line:rgba(255,255,255,.28);--tile:#2b37ff;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--blue);color:var(--ink);font:15px/1.4 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+body{margin:0;background:var(--blue);color:var(--ink);font:15px/1.4 "Schibsted Grotesk",Arial,sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 .u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 .shell{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1440px;margin:0 auto;padding:0 max(16px,2.4vw)}
-aside{position:sticky;top:0;align-self:start;height:100dvh;display:flex;flex-direction:column;gap:18px;padding:22px 0 20px;overflow-y:auto}
-.mark{display:block;font:900 clamp(44px,4.6vw,64px)/.84 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.035em;color:#fff;text-decoration:none}
+aside{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:16px;padding:26px 0 24px}
+.mark{display:block;font:800 clamp(46px,4.4vw,60px)/.88 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.045em;color:#fff;text-decoration:none}
 .mark span{display:block}
-.sub{color:var(--soft);font-size:14px;margin-top:-4px}
+.sub{color:var(--soft);font-size:14px;margin-top:-6px}
 .q{display:flex;align-items:center;gap:10px;background:#fff;color:var(--blue);padding:0 12px;min-height:48px}
-.q input{flex:1;font:500 16px/1.2 Archivo,Arial,sans-serif;border:0;background:none;color:var(--blue);padding:12px 0;outline:none;border-radius:0;-webkit-appearance:none}
+.q input{flex:1;font:500 16px/1.2 "Schibsted Grotesk",Arial,sans-serif;border:0;background:none;color:var(--blue);padding:12px 0;outline:none;border-radius:0;-webkit-appearance:none}
 .q input::placeholder{color:rgba(31,43,255,.55)}
 .q input::-webkit-search-cancel-button{display:none}
 .q span{font-size:13px;white-space:nowrap}
@@ -41,12 +41,12 @@ aside{position:sticky;top:0;align-self:start;height:100dvh;display:flex;flex-dir
 .tags button:hover{color:#fff}
 .bar{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--soft)}
 .bar button{color:var(--soft);min-height:28px}.bar button[aria-pressed=true]{color:#fff;text-decoration:underline}
-.side-foot{margin-top:auto;display:grid;gap:4px;font-size:14px}
+.side-foot{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:14px}
 .side-foot button,.side-foot a{min-height:32px;display:inline-flex;align-items:center;justify-self:start}
-.add{background:#fff;color:var(--blue);font-weight:700;padding:0 16px;min-height:44px;justify-self:start;margin-bottom:6px}
+.add{background:#fff;color:var(--blue);font-weight:700;padding:0 16px;min-height:44px}
 .add:hover{background:#ffe94d}
 
-main{padding:22px 0 40px}
+main{padding:30px 0 40px}
 .status{font-size:13px;color:var(--soft);margin:6px 0 16px;min-height:18px}
 .grid{columns:4 210px;column-gap:14px}
 .it{break-inside:avoid;margin:0 0 20px;display:block;width:100%}
@@ -54,12 +54,12 @@ main{padding:22px 0 40px}
 .it img,.it video{display:block;width:100%;height:auto}
 .it .v{position:absolute;left:6px;top:6px;font-size:12px;font-weight:700;background:#fff;color:var(--blue);padding:1px 6px}
 .it .n,.it .s{display:block}
-.it .n{margin-top:7px;font-weight:600;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+.it .n{margin-top:7px;font-weight:700;letter-spacing:-.01em}
 .it .s{color:var(--soft);font-size:13px}
 .it:hover .m{outline:2px solid #fff;outline-offset:-2px}
 
-.empty{padding:40px 0 80px;max-width:520px;font-size:16px}
-.empty p{margin:0 0 10px;font:800 clamp(28px,4vw,44px)/.95 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.03em}
+.empty{padding:clamp(20px,8vh,90px) 0 60px;max-width:560px;font-size:17px}
+.empty p{margin:0 0 12px;font:800 clamp(32px,4.4vw,52px)/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em}
 .empty span{color:var(--soft)}
 .legal{font-size:13px;color:var(--soft);margin-top:24px;max-width:60ch}
 
@@ -67,7 +67,7 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--blue);width:min(10
 dialog::backdrop{background:rgba(16,24,170,.9)}
 .d{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;padding:20px}
 .d .m img,.d .m video{display:block;max-width:100%;max-height:74dvh;margin:0 auto;background:#eef0ff}
-.d h2{font:900 clamp(30px,3.6vw,44px)/.92 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.035em;margin:0 0 10px}
+.d h2{font:800 clamp(30px,3.6vw,44px)/.92 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.035em;margin:0 0 10px}
 .d .s{margin:0 0 14px;opacity:.75}
 .d .use{font-size:16px;margin:0 0 14px;max-width:40ch}
 .d .t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
@@ -80,7 +80,7 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
 .hd > button{font-size:14px;min-height:32px}
 .note{opacity:.75;min-height:20px;margin-top:6px;font-size:13px}
 .pop{padding:22px;display:grid;gap:14px;max-width:620px}
-.pop h2{font:900 38px/.92 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.035em;margin:0}
+.pop h2{font:800 38px/.92 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.035em;margin:0}
 .pop p{margin:0;font-size:16px;max-width:52ch}
 .pop ol{margin:0;padding-left:20px;font-size:15px;display:grid;gap:6px}
 .btn{justify-self:start;background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;min-height:44px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
@@ -93,8 +93,6 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
  .mark{font-size:clamp(48px,15vw,72px)}
  .tags{flex-direction:row;overflow-x:auto;gap:14px;scrollbar-width:none;padding-bottom:2px}
  .tags button{flex:none}
- .side-foot{margin-top:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
- .add{margin:0}
  main{padding-top:4px}
  .grid{columns:2 140px;column-gap:10px}
  .d{grid-template-columns:minmax(0,1fr);padding:14px}
@@ -107,12 +105,12 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
     <a class="mark" href="./" id="home" aria-label="reaction index, home"><span>reaction</span><span>index</span></a>
     <div class="sub">stan twitter pics and clips</div>
     <label class="q"><input id="q" type="search" placeholder="crying, mother, gasp…" autocomplete="off" aria-label="Search reactions"><span id="count"></span></label>
-    <div class="tags" id="tags"></div>
-    <div class="bar">sort <button id="sNew" aria-pressed="true" type="button">newest</button><button id="sAz" aria-pressed="false" type="button">a–z</button></div>
     <div class="side-foot">
       <button class="add" type="button" id="navAdd">add a reaction</button>
       <button class="u" type="button" id="navAbout">about</button>
     </div>
+    <div class="tags" id="tags"></div>
+    <div class="bar">sort <button id="sNew" aria-pressed="true" type="button">newest</button><button id="sAz" aria-pressed="false" type="button">a–z</button></div>
   </aside>
   <main>
     <div class="status" id="status">loading</div>
