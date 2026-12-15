@@ -48,7 +48,7 @@ header .st{font-size:13px;opacity:.8}
 .drop strong{color:var(--blue)}
 
 .wrap{overflow-x:auto;padding:0 max(16px,2vw) 80px}
-table{border-collapse:collapse;width:100%;min-width:1100px}
+table{border-collapse:collapse;width:100%;min-width:1180px}
 th{position:sticky;top:0;background:#fff;text-align:left;font-weight:700;font-size:13px;color:var(--soft);padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
 th button{font-weight:700;color:var(--soft)}
 th button[aria-sort]{color:var(--ink)}
@@ -67,6 +67,12 @@ td input.bad{outline:2px solid var(--red);outline-offset:-2px}
 .chk{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
 .c-sel{width:34px}.c-th{width:76px}.c-name{width:22%}.c-who{width:12%}.c-tags{width:20%}.c-use{width:18%}.c-src{width:16%}.c-x{width:60px}
 .x{color:var(--soft);font-size:13px;min-height:32px}
+.c-ok{width:96px}
+.ok{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;min-height:32px}
+.ok.pend{color:#b0006b;font-weight:700}
+.onsite{font-size:13px;color:var(--soft)}
+.src-tag{display:inline-block;font-size:11px;background:#ffe94d;color:#000;padding:0 5px;margin-top:2px}
+tr.pending td:first-child{box-shadow:inset 4px 0 0 #ff2d95}
 .x:hover{color:var(--red)}
 .empty-st{padding:60px max(16px,2vw);max-width:640px}
 .empty-st h2{font:800 34px/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0 0 10px}
@@ -90,13 +96,15 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
   <span class="sp"></span>
   <button class="b ghost" id="discard" type="button" disabled>discard changes</button>
   <button class="b" id="save" type="button" disabled>save</button>
-  <button class="b ghost" id="who" type="button">sign in</button>
+  <button class="b ghost" id="who" type="button">github sign in</button>
+  <button class="b ghost" id="sbWho" type="button">submissions sign in</button>
 </header>
 
 <div class="tools">
   <input type="search" id="q" placeholder="filter rows" aria-label="Filter rows">
   <label><input type="checkbox" class="chk" id="fUntag"> needs tags</label>
   <label><input type="checkbox" class="chk" id="fNew"> unsaved only</label>
+  <label><input type="checkbox" class="chk" id="fPend"> pending submissions</label>
   <span class="n" id="cnt"></span>
   <span class="sp" style="flex:1"></span>
   <button class="u" type="button" id="csvIn">import csv</button>
@@ -109,6 +117,7 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
     <button type="button" id="bRem">remove tags</button>
     <input id="bWho" placeholder="who / fandom" aria-label="Who for selected rows">
     <button type="button" id="bSetWho">set who</button>
+    <button type="button" id="bOk">approve</button>
     <button type="button" id="bDel">delete</button>
     <button type="button" id="bClear">clear selection</button>
   </div>
@@ -132,6 +141,14 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
   </ol>
   <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub token">
   <div class="row"><button class="b dark" id="tokGo" type="button">sign in</button><button class="u" type="button" id="tokCancel">cancel</button><span class="note" id="tokNote"></span></div>
+</dialog>
+
+<dialog id="sbSign">
+  <h2>sign in to submissions</h2>
+  <p>this lets you see, tag, approve and delete what people send through the site. use the email and password of your supabase admin user (see <code>supabase-admin.sql</code> in the repo for setting one up).</p>
+  <input id="sbEmail" type="email" autocomplete="username" placeholder="email" aria-label="Email">
+  <input id="sbPass" type="password" autocomplete="current-password" placeholder="password" aria-label="Password">
+  <div class="row"><button class="b dark" id="sbGo" type="button">sign in</button><button class="u" type="button" id="sbCancel">cancel</button><span class="note" id="sbNote"></span></div>
 </dialog>
 
 <dialog id="csvHelp">
@@ -161,7 +178,25 @@ const parseTags=s=>[...new Set(String(s).split(',').map(t=>t.trim().toLowerCase(
 
 let rows=[],loadedIds=new Set(),base='',sel=new Set(),sortK='added',sortD=-1,busy=false,uid=0;
 const key=r=>r._k||(r._k='k'+(uid++));
-const snap=r=>JSON.stringify({name:r.name,who:r.who,tags:r.tags,use:r.use,src:r.src});
+const snap=r=>JSON.stringify({name:r.name,who:r.who,tags:r.tags,use:r.use,src:r.src,approved:!!r.approved});
+const SB={url:'https://igflizphpexulpidxtfr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnZmxpenBocGV4dWxwaWR4dGZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDIzMTEsImV4cCI6MjExMjkxODMxMX0.HTVcIZbb3YnKI8T6ICT2I-OaXDZ19FzyC2EHjg1L2Ik'};
+const SK='ri-sb';
+let sess=null;try{sess=JSON.parse(localStorage.getItem(SK)||'null')}catch{}
+const keepSess=s=>{sess=s;try{s?localStorage.setItem(SK,JSON.stringify(s)):localStorage.removeItem(SK)}catch{}};
+async function auth(body,grant){
+  const r=await fetch(`${SB.url}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:SB.key,'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||'wrong email or password');
+  keepSess({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000,email:j.user?.email||''});
+}
+async function sb(path,opt={}){
+  if(!sess)throw new Error('sign in to submissions first');
+  if(sess.exp<Date.now()+60000)await auth({refresh_token:sess.refresh},'refresh_token').catch(()=>{keepSess(null);throw new Error('your submissions sign-in ran out. sign in again')});
+  const r=await fetch(SB.url+path,{...opt,headers:{apikey:SB.key,authorization:'Bearer '+sess.access,...(opt.body?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||'supabase error '+r.status)}
+  return r.status===204||r.headers.get('content-length')==='0'?null:r.json().catch(()=>null);
+}
+const sbRow=x=>({name:x.name||'',who:x.who||'',tags:Array.isArray(x.tags)?x.tags:[],use:x.use||'',src:x.src||'',file:x.file,approved:!!x.approved,added:x.created_at,_sb:x.id,_url:`${SB.url}/storage/v1/object/public/media/${encodeURIComponent(x.file)}`});
 const dirtyRow=r=>r._new||r._del||r._orig!==snap(r);
 const dirty=()=>rows.some(dirtyRow);
 
@@ -181,10 +216,14 @@ async function load(){
   }else{
     list=await fetch('reactions.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);
   }
-  rows=list.map(r=>({...r,tags:Array.isArray(r.tags)?r.tags:[]}));
+  rows=list.map(r=>({...r,tags:Array.isArray(r.tags)?r.tags:[],approved:true}));
+  let subs=[],sbErr='';
+  if(sess){try{subs=(await sb('/rest/v1/submissions?select=*&order=created_at.desc'))||[]}catch(e){sbErr=e.message}}
+  rows.push(...subs.map(sbRow));
   rows.forEach(r=>r._orig=snap(r));
-  loadedIds=new Set(rows.map(r=>r.id));sel.clear();
-  setSt(token?`signed in · ${owner}/${repo}`:'view only, sign in to save');
+  loadedIds=new Set(rows.filter(r=>!r._sb).map(r=>r.id));sel.clear();
+  const pend=subs.filter(x=>!x.approved).length;
+  setSt(sbErr?'submissions: '+sbErr:[token?`github: ${owner}/${repo}`:'github: view only',sess?`submissions: ${pend} pending`:'submissions: signed out'].join(' · '),!!sbErr);
   render();
 }
 
@@ -193,6 +232,7 @@ function visible(){
   let v=rows.filter(r=>{
     if($('fUntag').checked&&r.tags.length)return false;
     if($('fNew').checked&&!dirtyRow(r))return false;
+    if($('fPend').checked&&!(r._sb&&!r.approved))return false;
     if(!q)return true;
     return [r.name,r.who,r.use,r.src,r.file,r.orig,...r.tags].join(' ').toLowerCase().includes(q);
   });
@@ -203,17 +243,18 @@ function visible(){
 }
 function src(r){return r._url||('media/'+encodeURIComponent(r.file))}
 function row(r){
-  const k=key(r),cls=[r._new?'new':'',r._del?'del':'',sel.has(k)?'sel':''].join(' ');
+  const k=key(r),cls=[r._new?'new':'',r._del?'del':'',sel.has(k)?'sel':'',r._sb&&!r.approved?'pending':''].join(' ');
   const th=isVid(r)?`<video class="thumb" src="${esc(src(r))}" muted preload="metadata"></video>`:`<img class="thumb" src="${esc(src(r))}" alt="" loading="lazy">`;
   const inp=(f,v,ph)=>`<input data-f="${f}" value="${esc(v)}" placeholder="${ph}" class="${v?'':'empty'}" aria-label="${f}">`;
   return `<tr data-k="${k}" class="${cls}">
     <td><input type="checkbox" class="chk" data-sel ${sel.has(k)?'checked':''} aria-label="select row"></td>
-    <td>${th}<div class="fn" title="${esc(r.file||r.orig)}">${esc(r.file||r.orig)}</div></td>
+    <td>${th}${r._sb?'<span class="src-tag">submitted</span>':`<div class="fn" title="${esc(r.file||r.orig)}">${esc(r.file||r.orig)}</div>`}</td>
     <td>${inp('name',r.name,'name')}</td>
     <td>${inp('who',r.who,'who')}</td>
     <td>${inp('tags',tagStr(r),'tags, comma separated')}</td>
     <td>${inp('use',r.use,'use it when…')}</td>
     <td>${inp('src',r.src,'https://x.com/…')}</td>
+    <td>${r._sb?`<label class="ok ${r.approved?'':'pend'}"><input type="checkbox" class="chk" data-f="approved" ${r.approved?'checked':''}> ${r.approved?'approved':'pending'}</label>`:`<span class="onsite">${r._new?'new':'on site'}</span>`}</td>
     <td><button class="x" type="button" data-x>${r._del?'undo':'delete'}</button></td>
   </tr>`;
 }
@@ -221,7 +262,7 @@ function render(){
   const v=visible();
   const H=(k,t)=>`<th class="c-${k}"><button type="button" data-sort="${k}" ${sortK===k?`aria-sort="${sortD>0?'ascending':'descending'}"`:''}>${t}${sortK===k?(sortD>0?' ↑':' ↓'):''}</button></th>`;
   $('wrap').innerHTML=!rows.length?`<div class="empty-st"><h2>no reactions yet</h2><p>drop files in the box above to start. each one becomes a row you can name and tag, then press save.</p></div>`:
-    `<table><thead><tr><th class="c-sel"><input type="checkbox" class="chk" id="selAll" aria-label="select all shown"></th><th class="c-th">media</th>${H('name','name')}${H('who','who')}${H('tags','tags')}${H('use','use it when')}${H('src','original post')}<th class="c-x"></th></tr></thead><tbody>${v.map(row).join('')}</tbody></table>`;
+    `<table><thead><tr><th class="c-sel"><input type="checkbox" class="chk" id="selAll" aria-label="select all shown"></th><th class="c-th">media</th>${H('name','name')}${H('who','who')}${H('tags','tags')}${H('use','use it when')}${H('src','original post')}<th class="c-ok"><button type="button" data-sort="approved">status</button></th><th class="c-x"></th></tr></thead><tbody>${v.map(row).join('')}</tbody></table>`;
   counts();
 }
 function counts(){
@@ -230,13 +271,15 @@ function counts(){
   $('save').disabled=!ch||busy;$('discard').disabled=!ch||busy;
   $('save').textContent=ch?`save ${ch} change${ch>1?'s':''}`:'save';
   $('bulk').classList.toggle('on',sel.size>0);$('selN').textContent=sel.size+' selected';
-  $('who').textContent=token?'sign out':'sign in';
+  $('who').textContent=token?'github sign out':'github sign in';
+  $('sbWho').textContent=sess?'submissions sign out':'submissions sign in';
 }
 const byK=k=>rows.find(r=>r._k===k);
 
 $('wrap').addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f)return;
   const r=byK(t.closest('tr').dataset.k);
+  if(f==='approved'){r.approved=t.checked;const l=t.parentNode;l.classList.toggle('pend',!t.checked);l.lastChild.textContent=t.checked?' approved':' pending';t.closest('tr').classList.toggle('pending',!t.checked);counts();return}
   if(f==='tags')r.tags=parseTags(t.value);else r[f]=f==='src'?t.value.trim():t.value;
   if(f==='name'||f==='who')r[f]=t.value.toLowerCase();
   t.classList.toggle('empty',!t.value);
@@ -265,7 +308,7 @@ $('wrap').addEventListener('keydown',e=>{
   const tr=t.closest('tr'),next=(e.key==='ArrowUp'?tr.previousElementSibling:tr.nextElementSibling);
   if(next){e.preventDefault();next.querySelector(`[data-f="${t.dataset.f}"]`)?.focus()}
 });
-['q','fUntag','fNew'].forEach(id=>$(id).addEventListener('input',render));
+['q','fUntag','fNew','fPend'].forEach(id=>$(id).addEventListener('input',render));
 
 // bulk actions
 const selRows=()=>rows.filter(r=>sel.has(r._k));
@@ -273,6 +316,7 @@ $('bAdd').onclick=()=>{const t=parseTags($('bTag').value);if(!t.length)return;se
 $('bRem').onclick=()=>{const t=parseTags($('bTag').value);if(!t.length)return;selRows().forEach(r=>r.tags=r.tags.filter(x=>!t.includes(x)));render()};
 $('bSetWho').onclick=()=>{const w=$('bWho').value.trim().toLowerCase();selRows().forEach(r=>r.who=w);render()};
 $('bDel').onclick=()=>{selRows().forEach(r=>{if(r._new)rows=rows.filter(x=>x!==r);else r._del=true});sel.clear();render()};
+$('bOk').onclick=()=>{selRows().forEach(r=>{if(r._sb)r.approved=true});render()};
 $('bClear').onclick=()=>{sel.clear();render()};
 
 // adding files
@@ -348,50 +392,85 @@ $('tokGo').onclick=async()=>{
   }catch(err){token='';$('tokNote').textContent=err.message;$('tokNote').classList.add('err')}
 };
 
+$('sbWho').onclick=()=>{
+  if(sess){if(dirty()&&!confirm('you have unsaved changes. sign out anyway?'))return;keepSess(null);load();return}
+  $('sbPass').value='';$('sbNote').textContent='';$('sbSign').showModal();
+};
+$('sbCancel').onclick=()=>$('sbSign').close();
+$('sbGo').onclick=async()=>{
+  $('sbNote').classList.remove('err');$('sbNote').textContent='checking…';
+  try{
+    await auth({email:$('sbEmail').value.trim(),password:$('sbPass').value},'password');
+    const me=await sb('/rest/v1/admins?select=user_id');
+    if(!me||!me.length){keepSess(null);throw new Error('signed in, but this account isn’t in the admins table yet')}
+    $('sbSign').close();const keep=rows.filter(r=>r._new);await load();rows.unshift(...keep);render();
+  }catch(e){$('sbNote').textContent=e.message;$('sbNote').classList.add('err')}
+};
 $('discard').onclick=()=>{if(confirm('throw away every unsaved change?'))load()};
 addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 
 // save: one commit with new media, deletions and the updated reactions.json
 const b64=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(f)});
 $('save').onclick=async()=>{
-  if(!token){$('signin').showModal();return}
   const bad=rows.find(r=>!r._del&&r.src&&!/^https:\/\//i.test(r.src));
   if(bad){setSt(`fix the post link on “${bad.name}”: it has to start with https://`,true);return}
   const noname=rows.find(r=>!r._del&&!String(r.name).trim());
   if(noname){setSt('every row needs a name',true);return}
+  const ghDirty=rows.filter(r=>!r._sb&&dirtyRow(r)),sbDirty=rows.filter(r=>r._sb&&dirtyRow(r));
+  if(ghDirty.length&&!token){$('signin').showModal();return}
+  if(sbDirty.length&&!sess){$('sbSign').showModal();return}
   busy=true;counts();
+  const done=[];
   try{
-    setSt('checking for changes on github…');
-    const ref=await gh(`/git/ref/heads/${base}`),head=ref.object.sha;
-    const commit=await gh(`/git/commits/${head}`);
-    const remote=await gh(`/contents/reactions.json?ref=${head}`,{headers:{accept:'application/vnd.github.raw+json'}}).catch(()=>[]);
-    // keep anything added on github since this page loaded (for example by the approval action)
-    const extra=(Array.isArray(remote)?remote:[]).filter(r=>!loadedIds.has(r.id)&&!rows.some(x=>x.id===r.id));
-    const taken=new Set([...rows.map(r=>r.id),...extra.map(r=>r.id)].filter(Boolean));
-    const tree=[];
-    const news=rows.filter(r=>r._new);
-    let i=0;
-    for(const r of news){
-      i++;setSt(`uploading ${i} of ${news.length}…`);
-      let id=slug(r.name),n=2;while(taken.has(id))id=`${slug(r.name)}-${n++}`;taken.add(id);
-      const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(r._new),encoding:'base64'})});
-      r.id=id;r.file=`${id}.${r._ext}`;r.added=new Date().toISOString();
-      tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:blob.sha});
+    if(sbDirty.length){
+      let i=0;
+      for(const r of sbDirty){
+        i++;setSt(`saving submissions ${i} of ${sbDirty.length}…`);
+        if(r._del){
+          await sb(`/rest/v1/submissions?id=eq.${encodeURIComponent(r._sb)}`,{method:'DELETE'});
+          await sb(`/storage/v1/object/media/${encodeURIComponent(r.file)}`,{method:'DELETE'}).catch(()=>{});
+          rows=rows.filter(x=>x!==r);
+        }else{
+          await sb(`/rest/v1/submissions?id=eq.${encodeURIComponent(r._sb)}`,{method:'PATCH',headers:{prefer:'return=minimal'},body:JSON.stringify({name:String(r.name).trim(),who:r.who||'',tags:r.tags||[],use:r.use||'',src:r.src||'',approved:!!r.approved})});
+          r._orig=snap(r);
+        }
+      }
+      done.push(`${sbDirty.length} submission${sbDirty.length>1?'s':''}`);
     }
-    for(const r of rows.filter(r=>r._del&&r.file))tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:null});
-    const out=[...rows.filter(r=>!r._del),...extra].map(r=>{const o={id:r.id,name:String(r.name).trim(),who:r.who||'',tags:r.tags||[],use:r.use||'',src:r.src||'',file:r.file,added:r.added||new Date().toISOString()};if(r.issue)o.issue=r.issue;return o});
-    tree.push({path:'reactions.json',mode:'100644',type:'blob',content:JSON.stringify(out,null,1)+'\n'});
-    setSt('saving…');
-    const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree})});
-    const ch=rows.filter(dirtyRow).length;
-    const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:`editor: ${news.length?news.length+' added, ':''}${ch} change${ch>1?'s':''}`,tree:t.sha,parents:[head]})});
-    await gh(`/git/refs/heads/${base}`,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
-    // keep local previews for new files until github pages finishes deploying
-    rows=rows.filter(r=>!r._del).concat(extra.map(r=>({...r,tags:r.tags||[]})));
-    rows.forEach(r=>{delete r._new;r._orig=snap(r)});
-    loadedIds=new Set(rows.map(r=>r.id));sel.clear();
-    setSt(`saved. the site updates in about a minute.`);
-  }catch(err){setSt('not saved: '+err.message,true)}
+    if(ghDirty.length){
+      setSt('checking for changes on github…');
+      const ref=await gh(`/git/ref/heads/${base}`),head=ref.object.sha;
+      const commit=await gh(`/git/commits/${head}`);
+      const remote=await gh(`/contents/reactions.json?ref=${head}`,{headers:{accept:'application/vnd.github.raw+json'}}).catch(()=>[]);
+      const mine=rows.filter(r=>!r._sb);
+      // keep anything added on github since this page loaded (for example by the approval action)
+      const extra=(Array.isArray(remote)?remote:[]).filter(r=>!loadedIds.has(r.id)&&!mine.some(x=>x.id===r.id));
+      const taken=new Set([...mine.map(r=>r.id),...extra.map(r=>r.id)].filter(Boolean));
+      const tree=[],news=mine.filter(r=>r._new);
+      let i=0;
+      for(const r of news){
+        i++;setSt(`uploading ${i} of ${news.length}…`);
+        let id=slug(r.name),n=2;while(taken.has(id))id=`${slug(r.name)}-${n++}`;taken.add(id);
+        const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(r._new),encoding:'base64'})});
+        r.id=id;r.file=`${id}.${r._ext}`;r.added=new Date().toISOString();
+        tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:blob.sha});
+      }
+      for(const r of mine.filter(r=>r._del&&r.file))tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:null});
+      const out=[...mine.filter(r=>!r._del),...extra].map(r=>{const o={id:r.id,name:String(r.name).trim(),who:r.who||'',tags:r.tags||[],use:r.use||'',src:r.src||'',file:r.file,added:r.added||new Date().toISOString()};if(r.issue)o.issue=r.issue;return o});
+      tree.push({path:'reactions.json',mode:'100644',type:'blob',content:JSON.stringify(out,null,1)+'\n'});
+      setSt('saving to github…');
+      const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree})});
+      const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:`editor: ${news.length?news.length+' added, ':''}${ghDirty.length} change${ghDirty.length>1?'s':''}`,tree:t.sha,parents:[head]})});
+      await gh(`/git/refs/heads/${base}`,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
+      // keep local previews for new files until github pages finishes deploying
+      rows=rows.filter(r=>r._sb||!r._del).concat(extra.map(r=>({...r,tags:r.tags||[],approved:true})));
+      rows.forEach(r=>{if(!r._sb){delete r._new;r._orig=snap(r)}});
+      loadedIds=new Set(rows.filter(r=>!r._sb).map(r=>r.id));
+      done.push(`${ghDirty.length} on github`);
+    }
+    sel.clear();
+    setSt(`saved ${done.join(' and ')}.${ghDirty.length?' github changes show on the site in about a minute.':''}`);
+  }catch(err){setSt(`not saved: ${err.message}${done.length?` (${done.join(' and ')} did save)`:''}`,true)}
   busy=false;render();
 };
 

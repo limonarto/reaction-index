@@ -13,7 +13,11 @@ go to `/admin.html` on the site (kissoflife82.github.io/reaction-index/admin.htm
 - import csv (columns `file,name,who,tags,use,src`, matched by file name) to fill in lots at once, export csv to get a copy
 - "save" commits everything to this repo in one go. the site updates about a minute later
 
-signing in needs a fine-grained github token with **contents: read and write** on this repo only. it's kept in that browser only.
+submissions people send through the site show up in the editor too, marked "submitted", once you press "submissions sign in". tick "pending submissions" to see only what's waiting. tick a row's "approved" box (or select rows and press approve) and save to put them on the site. deleting a submission also deletes its file.
+
+to set up the submissions login, run `supabase-admin.sql` in supabase's sql editor and follow the two steps at the bottom of it.
+
+signing in to github needs a fine-grained github token with **contents: read and write** on this repo only. it's kept in that browser only.
 
 ## adding reactions
 
