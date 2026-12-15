@@ -48,12 +48,12 @@ textarea:focus{outline:2px solid #fff;outline-offset:3px}
 <div class="shell">
   <aside>
     <a class="mark" href="./" aria-label="reaction index, home"><span>reaction</span><span>index</span></a>
-    <div class="sub">stan twitter pics and clips</div>
+    <div class="sub">every Stan Twitter reaction pic &amp; clip .. It's that serious</div>
     <p><a href="./">back to the index</a></p>
   </aside>
   <main>
-    <h1>suggest posts</h1>
-    <p class="lede">know a post with a good reaction pic or clip? paste the link. paste as many as you want at once, even a whole messy note. links already in the index are skipped.</p>
+    <h1>Suggest Posts</h1>
+    <p class="lede">seen a reaction that Goes Crazy? paste the link!! paste as many as you want at once, even a whole messy note. links already in the index get skipped.</p>
     <form id="f" novalidate>
       <textarea id="links" placeholder="https://x.com/someone/status/1234567890&#10;https://x.com/someone/status/9876543210" aria-label="Links to X posts"></textarea>
       <div class="found" id="found" aria-live="polite"></div>
@@ -87,10 +87,10 @@ $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const note=$('note');
   const rows=parse($('links').value).slice(0,MAX);
-  if(!rows.length){note.textContent='no x post links found in that.';return}
+  if(!rows.length){note.textContent='no x post links in there 😭';return}
   const fresh=rows.filter(r=>!inIndex.has(r.post_id));
   const there=rows.length-fresh.length;
-  if(!fresh.length){note.textContent=rows.length>1?`all ${rows.length} are already in the index.`:'that one is already in the index.';return}
+  if(!fresh.length){note.textContent=rows.length>1?`all ${rows.length} are already in the index!!`:'that one is already in the index!!';return}
   $('go').disabled=true;note.textContent='sending…';
   try{
     // the suggest() function adds them and skips any that were already suggested
@@ -98,8 +98,8 @@ $('f').addEventListener('submit',async e=>{
     if(!r.ok)throw new Error();
     const added=Number(await r.json())||0,old=fresh.length-added;
     $('links').value='';$('found').textContent='';
-    note.textContent=added?`thanks! sent ${added} link${added>1?'s':''}${old?`, ${old} ${old>1?'were':'was'} already suggested`:''}${there?`, ${there} already in the index`:''}.`:'all of those were already suggested. thanks anyway!';
-  }catch{note.textContent='that didn’t go through. try again in a minute.'}
+    note.textContent=added?`Thank youu ❤️ sent ${added} link${added>1?'s':''}${old?`, ${old} ${old>1?'were':'was'} already suggested`:''}${there?`, ${there} already in the index`:''}.`:'all of those were already suggested .. thank youu anyway ❤️';
+  }catch{note.textContent='that didn’t go through 😭 try again in a minute'}
   $('go').disabled=false;
 });
 

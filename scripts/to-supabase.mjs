@@ -16,15 +16,21 @@ for (const r of list) {
   if (r.sb || !r.file) continue;
   const path = `media/${r.file}`;
   if (!fs.existsSync(path)) { console.log('missing file, skipped', path); continue; }
-  const ext = r.file.split('.').pop().toLowerCase();
-  const res = await fetch(`${URL}/storage/v1/object/media/lib/${encodeURIComponent(r.file)}`, {
-    method: 'POST',
-    headers: { ...auth, 'content-type': TYPE[ext] || 'application/octet-stream', 'x-upsert': 'true', 'cache-control': 'max-age=31536000' },
-    body: fs.readFileSync(path),
-  });
-  if (!res.ok) { failed++; console.log('upload failed', r.file, res.status, await res.text()); continue; }
+  // the main file, plus the .gif made for x gifs
+  const files = [r.file, r.gif].filter(f => f && fs.existsSync(`media/${f}`));
+  let ok = true;
+  for (const f of files) {
+    const ext = f.split('.').pop().toLowerCase();
+    const res = await fetch(`${URL}/storage/v1/object/media/lib/${encodeURIComponent(f)}`, {
+      method: 'POST',
+      headers: { ...auth, 'content-type': TYPE[ext] || 'application/octet-stream', 'x-upsert': 'true', 'cache-control': 'max-age=31536000' },
+      body: fs.readFileSync(`media/${f}`),
+    });
+    if (!res.ok) { ok = false; console.log('upload failed', f, res.status, await res.text()); break; }
+  }
+  if (!ok) { failed++; continue; }
   r.sb = true;
-  fs.unlinkSync(path);
+  files.forEach(f => fs.unlinkSync(`media/${f}`));
   moved++;
 }
 

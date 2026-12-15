@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reaction index</title>
-<meta name="description" content="stan twitter reaction pics and clips. search, copy, post, add your own.">
+<meta name="description" content="every Stan Twitter reaction pic and clip. search, copy, post, add your own !!">
 <meta property="og:title" content="reaction index">
 <meta property="og:description" content="stan twitter reaction pics and clips. search, copy, post.">
 <meta name="twitter:card" content="summary">
@@ -49,7 +49,8 @@ aside{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;
 main{padding:30px 0 40px}
 .status{font-size:13px;color:var(--soft);margin:6px 0 16px;min-height:18px}
 .grid{columns:4 210px;column-gap:14px}
-.it{break-inside:avoid;margin:0 0 20px;display:block;width:100%}
+.it{break-inside:avoid;margin:0 0 20px;display:inline-block;vertical-align:top;width:100%;position:relative}
+.it .open{display:block;width:100%;text-align:left}
 .it .m{background:var(--tile);display:block;position:relative}
 .it img,.it video{display:block;width:100%;height:auto}
 .it .v{position:absolute;left:6px;top:6px;font-size:12px;font-weight:700;background:#fff;color:var(--blue);padding:1px 6px}
@@ -57,6 +58,10 @@ main{padding:30px 0 40px}
 .it .n{margin-top:7px;font-weight:700;letter-spacing:-.01em}
 .it .s{color:var(--soft);font-size:13px}
 .it:hover .m{outline:2px solid #fff;outline-offset:-2px}
+.stk{position:absolute;top:-8px;right:-6px;width:58px;height:58px;display:grid;place-items:center;background:#ffe94d;color:var(--blue);font-size:12px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.01em;transform:rotate(-12deg);transition:transform .15s;clip-path:polygon(50% 0,59% 12%,73% 5%,76% 20%,91% 19%,86% 34%,100% 41%,89% 52%,98% 65%,83% 70%,84% 86%,69% 84%,62% 98%,50% 89%,38% 98%,31% 84%,16% 86%,17% 70%,2% 65%,11% 52%,0 41%,14% 34%,9% 19%,24% 20%,27% 5%,41% 12%)}
+.stk:hover{transform:rotate(-4deg) scale(1.08)}
+.stk:active{transform:rotate(-4deg) scale(.95)}
+.stk.done{background:#fff}
 
 .empty{padding:clamp(20px,8vh,90px) 0 60px;max-width:560px;font-size:17px}
 .empty p{margin:0 0 12px;font:800 clamp(32px,4.4vw,52px)/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em}
@@ -122,8 +127,8 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
 <div class="shell">
   <aside>
     <a class="mark" href="./" id="home" aria-label="reaction index, home"><span>reaction</span><span>index</span></a>
-    <div class="sub">stan twitter pics and clips</div>
-    <label class="q"><input id="q" type="search" placeholder="crying, mother, gasp…" autocomplete="off" aria-label="Search reactions"><span id="count"></span></label>
+    <div class="sub">every Stan Twitter reaction pic &amp; clip .. It's that serious</div>
+    <label class="q"><input id="q" type="search" placeholder="Gagging, crying, Mother…" autocomplete="off" aria-label="Search reactions"><span id="count"></span></label>
     <div class="side-foot">
       <button class="add" type="button" id="navAdd">add a reaction</button>
       <a class="u" href="suggest.html">suggest posts</a>
@@ -136,7 +141,7 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
     <div class="status" id="status">loading</div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden></div>
-    <p class="legal">fan-made. every pic belongs to whoever made it. if one is yours and you want it down, <a href="#" id="takedown">open an issue</a>.</p>
+    <p class="legal">fan-made with Love ❤️ every pic belongs to whoever made it. if one is yours and you want it down, <a href="#" id="takedown">open an issue</a>.</p>
   </main>
 </div>
 
@@ -149,24 +154,24 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
     <span id="dropTxt">drop a pic, gif or clip here, or tap to choose</span>
     <input id="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,video/quicktime" hidden>
   </label>
-  <label><span>name <em>what people would search for</em></span><input id="fName" maxlength="90" required placeholder="taylor gasping at the grammys"></label>
+  <label><span>name <em>what people would search for</em></span><input id="fName" maxlength="90" required placeholder="yves gagging at the grammys"></label>
   <div class="two">
-    <label>who or which fandom<input id="fWho" maxlength="60" placeholder="taylor swift"></label>
-    <label><span>tags <em>separated by commas</em></span><input id="fTags" maxlength="160" placeholder="shocked, gasp, screaming"></label>
+    <label>who or which fandom<input id="fWho" maxlength="60" placeholder="yves"></label>
+    <label><span>tags <em>separated by commas</em></span><input id="fTags" maxlength="160" placeholder="gagging, shocked, screaming"></label>
   </div>
-  <label>use it when<input id="fUse" maxlength="160" placeholder="your fave drops a surprise album at midnight"></label>
+  <label>use it when<input id="fUse" maxlength="160" placeholder="your fave just announced an EP"></label>
   <label>link to the original post<input id="fSrc" type="url" inputmode="url" maxlength="300" placeholder="https://x.com/someone/status/123"></label>
   <div class="go"><button class="btn" id="fGo" type="submit">send for review</button><span class="note" id="fNote" aria-live="polite"></span></div>
-  <p class="fine" id="fFine">every reaction is checked before it goes up.</p>
+  <p class="fine" id="fFine">every reaction gets checked before it goes up ..</p>
 </form>
 </dialog>
 
 <dialog id="about" aria-label="About">
   <div class="pop">
     <div class="hd"><h2>about</h2><button class="u" type="button" data-close>close</button></div>
-    <p>the reaction pics and clips stan twitter actually uses, in one place. search by what's happening or by who's in it.</p>
-    <p>to post one: open it, copy the image, then press post on x and paste it into the draft. clips can't be copied, so save them first.</p>
-    <p>each entry links back to the post it came from, when there is one.</p>
+    <p>Hi Familyy ❤️❤️ this is every reaction pic and clip Stan Twitter actually uses, All in one place. search by what's happening or by who's in it.</p>
+    <p>to post one: open it, copy the image, then press post on x and paste it in. clips can't be copied, so save them First.</p>
+    <p>each one links back to the post it came from, so credit stays where it belongs !!</p>
   </div>
 </dialog>
 
@@ -190,7 +195,13 @@ $('takedown').href=issues+'?template=takedown.yml';
 let all=[],tag='',sort='new';
 const tagsOf=r=>Array.isArray(r.tags)?r.tags:[];
 const isVid=r=>/\.(mp4|webm|mov)$/i.test(r.file||'');
-const mediaUrl=r=>r.url||(r.sb?`${SB.url}/storage/v1/object/public/media/lib/${encodeURIComponent(r.file)}`:'media/'+encodeURIComponent(r.file));
+// a gif is either an uploaded .gif, or an x gif (kept as a small mp4 to play here, with a real .gif made for saving)
+const isGif=r=>/\.gif$/i.test(r.file||'')||!!r.gif;
+const kind=r=>isGif(r)?'gif':isVid(r)?'clip':'image';
+const fileUrl=(r,f)=>r.sb?`${SB.url}/storage/v1/object/public/media/lib/${encodeURIComponent(f)}`:'media/'+encodeURIComponent(f);
+const mediaUrl=r=>r.url||fileUrl(r,r.file);
+const saveUrl=r=>r.gif?fileUrl(r,r.gif):mediaUrl(r);
+const saveName=r=>r.gif||r.file||'reaction';
 
 function match(r,q){
   if(tag&&!tagsOf(r).includes(tag))return false;
@@ -200,8 +211,10 @@ function match(r,q){
 }
 function tile(r){
   const u=esc(mediaUrl(r));
-  const m=isVid(r)?`<video src="${u}#t=0.1" muted loop playsinline preload="metadata"></video><span class="v">clip</span>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`;
-  return `<button class="it" type="button" data-id="${esc(r.id)}"><span class="m">${m}</span><span class="n">${esc(r.name)}</span>${r.who?`<span class="s">${esc(r.who)}</span>`:''}</button>`;
+  const k=kind(r);
+  const m=(isVid(r)?`<video src="${u}#t=0.1" muted loop playsinline preload="metadata"></video>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`)+(k==='image'?'':`<span class="v">${k}</span>`);
+  const stk=k==='image'?'copy!':k==='gif'?'save gif':'save clip';
+  return `<div class="it" data-id="${esc(r.id)}"><button class="open" type="button"><span class="m">${m}</span><span class="n">${esc(r.name)}</span>${r.who?`<span class="s">${esc(r.who)}</span>`:''}</button><button class="stk" type="button" data-stk title="${k==='image'?'copy image':'save '+k}">${stk}</button></div>`;
 }
 function render(){
   const q=$('q').value.trim();
@@ -213,14 +226,14 @@ function render(){
   if(tag&&!top.includes(tag))top.unshift(tag);
   $('tags').innerHTML=all.length?[`<button type="button" data-t="" aria-pressed="${!tag}">all</button>`,...top.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===tag}">${esc(t)}<small>${n[t]||0}</small></button>`)].join(''):'';
   const e=$('empty');
-  if(!all.length){e.hidden=false;e.innerHTML=`<p>nothing here yet.</p><span>the index starts with the first reaction someone adds. <button class="u" type="button" data-add>add one</button></span>`}
-  else if(!list.length){e.hidden=false;e.innerHTML=`<p>nothing for “${esc(q||tag)}”.</p><span>try another word, or <button class="u" type="button" data-add>add it yourself</button>.</span>`}
+  if(!all.length){e.hidden=false;e.innerHTML=`<p>Nothing here Yet ..</p><span>be the First one to add Something!! <button class="u" type="button" data-add>add one</button></span>`}
+  else if(!list.length){e.hidden=false;e.innerHTML=`<p>Nothing for “${esc(q||tag)}” 😭</p><span>try Another word, or <button class="u" type="button" data-add>add it yourself</button> !!</span>`}
   else e.hidden=true;
 }
 
 function show(id){
   const r=all.find(x=>x.id===id);if(!r)return;
-  const u=esc(mediaUrl(r)),src=safe(r.src),vid=isVid(r);
+  const u=esc(mediaUrl(r)),src=safe(r.src),vid=isVid(r),k=kind(r);
   const page=location.origin+location.pathname+'#'+r.id;
   const post='https://x.com/intent/post?url='+encodeURIComponent(page);
   $('view').innerHTML=`<div class="d"><div class="m">${vid?`<video src="${u}" controls loop playsinline autoplay muted></video>`:`<img src="${u}" alt="${esc(r.name)}">`}</div><div>
@@ -229,8 +242,8 @@ function show(id){
     ${r.use?`<p class="use">use it when ${esc(r.use)}</p>`:''}
     <div class="t">${tagsOf(r).map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="acts">
-      ${vid?'':`<button class="u" type="button" id="aCopy">copy image</button>`}
-      <button class="u" type="button" id="aSave">save ${vid?'clip':'image'}</button>
+      ${k==='image'?`<button class="u" type="button" id="aCopy">copy image</button>`:''}
+      <button class="u" type="button" id="aSave">save ${k}</button>
       <a href="${post}" target="_blank" rel="noopener">post on x</a>
       ${src?`<a href="${esc(src)}" target="_blank" rel="noopener">see the original post</a>`:`<span class="off">no original post linked</span>`}
       <button class="u" type="button" id="aLink">copy link to this reaction</button>
@@ -248,25 +261,32 @@ function toPng(b){
   if(b.type==='image/png')return Promise.resolve(b);
   return createImageBitmap(b).then(i=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return new Promise(r=>c.toBlob(r,'image/png'))});
 }
+// copy and save, shared by the sticker on each tile and the buttons in the big view
+async function copyR(r){
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(mediaUrl(r)).then(x=>x.blob()).then(toPng)})]);return 'Copied!! paste it Wherever'}
+  catch{return 'your browser won’t copy images 😭 save it instead'}
+}
+async function saveR(r){
+  try{
+    const blob=await fetch(saveUrl(r)).then(x=>{if(!x.ok)throw 0;return x.blob()});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=saveName(r);document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);return 'saved.';
+  }catch{return 'couldn’t save it. long-press or right-click the '+kind(r)+' to save instead.'}
+}
 $('view').addEventListener('click',async e=>{
   const r=all.find(x=>x.id===$('view').dataset.id),note=$('aNote');
   if(e.target===$('view'))return shut($('view'));
   const t=e.target.closest('[data-t]');
   if(t){tag=t.dataset.t;$('q').value='';shut($('view'));render();scrollTo(0,0);return}
   if(e.target.id==='aCopy'){
-    try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(mediaUrl(r)).then(x=>x.blob()).then(toPng)})]);note.textContent='copied. paste it into your post.'}
-    catch{note.textContent='your browser won’t copy images. save it instead.'}
+    note.textContent=await copyR(r);
   }
   if(e.target.id==='aSave'){
     note.textContent='saving…';
-    try{
-      const blob=await fetch(mediaUrl(r)).then(x=>{if(!x.ok)throw 0;return x.blob()});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.file||'reaction';document.body.append(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),4000);note.textContent='saved.';
-    }catch{note.textContent='couldn’t save it. long-press or right-click the '+(isVid(r)?'clip':'image')+' to save instead.'}
+    note.textContent=await saveR(r);
   }
   if(e.target.id==='aLink'){
-    try{await navigator.clipboard.writeText(location.origin+location.pathname+'#'+r.id);note.textContent='link copied.'}
+    try{await navigator.clipboard.writeText(location.origin+location.pathname+'#'+r.id);note.textContent='link copied!!'}
     catch{note.textContent=location.origin+location.pathname+'#'+r.id}
   }
 });
@@ -276,7 +296,17 @@ document.addEventListener('click',e=>{
 });
 ['add','about'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))shut($(id))}));
 
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)show(b.dataset.id)});
+$('grid').addEventListener('click',async e=>{
+  const it=e.target.closest('.it');if(!it)return;
+  const s=e.target.closest('[data-stk]'),r=all.find(x=>x.id===it.dataset.id);
+  if(!s)return show(it.dataset.id);
+  if(s.dataset.busy)return;s.dataset.busy=1;
+  const label=s.textContent,msg=kind(r)==='image'?await copyR(r):await saveR(r);
+  const ok=/^(copied|saved)/i.test(msg);
+  s.textContent=ok?(kind(r)==='image'?'copied!!':'saved!!'):'try again 😭';s.classList.toggle('done',ok);
+  if(!ok)s.title=msg;
+  setTimeout(()=>{s.textContent=label;s.classList.remove('done');delete s.dataset.busy},1600);
+});
 $('grid').addEventListener('pointerover',e=>{const v=e.target.closest('.it')?.querySelector('video');if(v)v.play().catch(()=>{})});
 $('grid').addEventListener('pointerout',e=>{const it=e.target.closest('.it');if(it&&!it.contains(e.relatedTarget))it.querySelector('video')?.pause()});
 $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tag=b.dataset.t;render()}});
@@ -308,7 +338,7 @@ function openAdd(){
   $('addForm').querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
   $('drop').hidden=!sbOn;
   $('fGo').textContent=sbOn?'send for review':'continue on github';
-  $('fFine').textContent=sbOn?'every reaction is checked before it goes up.':'github opens with all of this filled in. drop your file there and press create. you need a free github account.';
+  $('fFine').textContent=sbOn?'every reaction gets checked before it goes up ..':'github opens with all of this filled in. drop your file there and press create. you need a free github account.';
   $('add').showModal();
 }
 $('file').onchange=e=>pick(e.target.files[0]);
@@ -325,8 +355,8 @@ $('addForm').addEventListener('submit',async e=>{
   $('addForm').querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
   let bad='';
   if(src&&!safe(src)){$('fSrc').setAttribute('aria-invalid','true');bad='the post link has to start with https://'}
-  if(!name){$('fName').setAttribute('aria-invalid','true');bad='give it a name.'}
-  if(sbOn&&!file){$('drop').setAttribute('aria-invalid','true');bad='add a pic or clip first.'}
+  if(!name){$('fName').setAttribute('aria-invalid','true');bad='give it a Name first!!'}
+  if(sbOn&&!file){$('drop').setAttribute('aria-invalid','true');bad='add a pic or clip First!!'}
   if(bad){note.textContent=bad;return}
   if(!sbOn){
     const p=new URLSearchParams({template:'reaction.yml',title:'reaction: '+name,name,who:row.who,tags:tags.join(', '),use:row.use,src});
@@ -343,7 +373,7 @@ $('addForm').addEventListener('submit',async e=>{
     note.textContent='saving…';
     const ins=await fetch(`${SB.url}/rest/v1/submissions`,{method:'POST',headers:{...h,'content-type':'application/json',prefer:'return=minimal'},body:JSON.stringify({...row,file:path})});
     if(!ins.ok)throw new Error('save');
-    $('addForm').innerHTML=`<div class="hd"><h2>sent</h2><button class="u" type="button" data-close>close</button></div><div class="done"><p>thanks. “${esc(name)}” will show up here once it's approved.</p></div>`;
+    $('addForm').innerHTML=`<div class="hd"><h2>Sent!!!</h2><button class="u" type="button" data-close>close</button></div><div class="done"><p>Thank youu ❤️ “${esc(name)}” will show up here once it's approved.</p></div>`;
   }catch(err){
     note.textContent=err.message==='upload'?'the upload didn’t go through. check the file and try again.':'couldn’t save it. try again in a minute.';
     $('fGo').disabled=false;

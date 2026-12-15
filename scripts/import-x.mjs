@@ -2,6 +2,7 @@
 // into media/ and adds a row per pic or clip to reactions.json.
 // links that fail stay in the queue with the reason, so you can retry or remove them.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const Q = 'import-queue.txt';
 const lines = fs.existsSync(Q) ? fs.readFileSync(Q, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')) : [];
@@ -16,6 +17,21 @@ const slug = t => String(t || 'reaction').toLowerCase().normalize('NFKD').replac
 const failed = [];
 let added = 0, noMedia = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// x keeps "gifs" as silent mp4s. keep that mp4 to play on the site, and make a real .gif
+// people can save and post. x takes gifs up to 15 MB, so shrink until it fits or give up.
+function makeGif(mp4, out) {
+  for (const [w, fps] of [[480, 15], [360, 12], [280, 10]]) {
+    try {
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-vf',
+        `fps=${fps},scale='min(${w},iw)':-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4`,
+        '-loop', '0', out]);
+      if (fs.statSync(out).size <= 15 * 1024 * 1024) return true;
+    } catch (e) { console.log('gif convert failed', e.message); break; }
+  }
+  if (fs.existsSync(out)) fs.unlinkSync(out);
+  return false;
+}
 
 async function lookup(id) {
   // fxtwitter first, vxtwitter as a backup. both are free public mirrors of x posts.
@@ -63,7 +79,9 @@ for (const line of lines) {
       const buf = Buffer.from(await res.arrayBuffer());
       if (buf.length > 95 * 1024 * 1024) throw new Error('that clip is over 95 MB, which github can’t store');
       fs.writeFileSync(`media/${rid}.${ext}`, buf);
-      list.push({ id: rid, name, who: '', tags: [], use: '', src, file: `${rid}.${ext}`, added: new Date().toISOString() });
+      const row = { id: rid, name, who: '', tags: ['gif'].filter(() => media.type === 'gif'), use: '', src, file: `${rid}.${ext}`, added: new Date().toISOString() };
+      if (media.type === 'gif' && ext === 'mp4' && makeGif(`media/${rid}.mp4`, `media/${rid}.gif`)) row.gif = `${rid}.gif`;
+      list.push(row);
       added++;
     }
     have.add(src);

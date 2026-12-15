@@ -58,3 +58,9 @@ pics and clips are stored in supabase storage (bucket `media`, folder `lib/`). a
 ## suggestions
 
 `/suggest.html` lets anyone paste x post links (any amount, even mixed into other text). only admins can see, change or remove them; visitors can only send. run `supabase-suggest.sql` and then `supabase-suggest-fix.sql` once to set it up. in the editor, "import x links → load new suggestions" fills the box with every new one, and importing marks them as picked up.
+
+## gifs
+
+- uploaded .gif files show and save as gifs.
+- x "gifs" are really silent mp4s. the importer keeps the mp4 to play on the site and makes a real .gif (up to 15 MB, x's gif limit) with ffmpeg for people to save. that file is stored in the reaction's `gif` field.
+- the sticker on each tile copies a pic, or saves a gif or clip, without opening it. browsers can only copy still images, so gifs and clips are saved instead.
