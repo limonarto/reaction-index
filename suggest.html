@@ -93,11 +93,12 @@ $('f').addEventListener('submit',async e=>{
   if(!fresh.length){note.textContent=rows.length>1?`all ${rows.length} are already in the index.`:'that one is already in the index.';return}
   $('go').disabled=true;note.textContent='sending…';
   try{
-    // ignore-duplicates: a post someone already suggested is skipped instead of failing
-    const r=await fetch(`${SB.url}/rest/v1/suggestions?on_conflict=post_id`,{method:'POST',headers:{...H,'content-type':'application/json',prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(fresh)});
+    // the suggest() function adds them and skips any that were already suggested
+    const r=await fetch(`${SB.url}/rest/v1/rpc/suggest`,{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify({posts:fresh})});
     if(!r.ok)throw new Error();
+    const added=Number(await r.json())||0,old=fresh.length-added;
     $('links').value='';$('found').textContent='';
-    note.textContent=`thanks! sent ${fresh.length} link${fresh.length>1?'s':''}${there?`, skipped ${there} already in the index`:''}.`;
+    note.textContent=added?`thanks! sent ${added} link${added>1?'s':''}${old?`, ${old} ${old>1?'were':'was'} already suggested`:''}${there?`, ${there} already in the index`:''}.`:'all of those were already suggested. thanks anyway!';
   }catch{note.textContent='that didn’t go through. try again in a minute.'}
   $('go').disabled=false;
 });
