@@ -199,7 +199,7 @@ function match(r,q){
 }
 function tile(r){
   const u=esc(mediaUrl(r));
-  const m=isVid(r)?`<video src="${u}" muted loop playsinline preload="metadata"></video><span class="v">clip</span>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`;
+  const m=isVid(r)?`<video src="${u}#t=0.1" muted loop playsinline preload="metadata"></video><span class="v">clip</span>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`;
   return `<button class="it" type="button" data-id="${esc(r.id)}"><span class="m">${m}</span><span class="n">${esc(r.name)}</span>${r.who?`<span class="s">${esc(r.who)}</span>`:''}</button>`;
 }
 function render(){
