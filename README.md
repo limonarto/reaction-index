@@ -54,3 +54,7 @@ pics and clips are stored in supabase storage (bucket `media`, folder `lib/`). a
 - it needs a repo secret called `SUPABASE_SERVICE_KEY` (supabase: project settings > api keys > secret key). without it, files just stay on github.
 - the editor uploads straight to supabase when you're signed in to submissions.
 - run `supabase-media.sql` once so admins can upload from the editor.
+
+## suggestions
+
+`/suggest.html` lets anyone paste x post links (any amount, even mixed into other text). everyone can see the full list; only admins can change or remove entries. run `supabase-suggest.sql` once to set it up. in the editor, "import x links → load new suggestions" fills the box with every new one, and importing marks them as picked up.

@@ -157,7 +157,7 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
   <h2>import from x links</h2>
   <p>paste links to x posts, one per line. github downloads every pic and clip in them and adds each as a row linked back to its post, named from the post's text. then you rename and tag them here.</p>
   <textarea id="xLinks" rows="8" placeholder="https://x.com/someone/status/1234567890" aria-label="X post links"></textarea>
-  <div class="row" style="margin:-4px 0 14px"><button class="u" type="button" id="xArch">or pick like.js from your x archive</button><input type="file" id="xArchFile" accept=".js,.json,application/javascript,application/json" hidden></div>
+  <div class="row" style="margin:-4px 0 14px;gap:18px"><button class="u" type="button" id="xSug">load new suggestions</button><button class="u" type="button" id="xArch">or pick like.js from your x archive</button><input type="file" id="xArchFile" accept=".js,.json,application/javascript,application/json" hidden></div>
   <div class="row"><button class="b dark" id="xGo" type="button">import</button><button class="u" type="button" id="xCancel">cancel</button><span class="note" id="xNote" aria-live="polite"></span></div>
   <p class="note">your archive: on x go to settings → your account → download an archive of your data. when it's ready (about a day), unzip it and pick <code>data/like.js</code>. every post you liked with a pic or clip gets imported.</p>
   <p class="note">posts that are deleted, private or age-restricted can’t be imported. links that fail are kept in <code>import-queue.txt</code> in the repo with the reason.</p>
@@ -420,6 +420,20 @@ $('sbGo').onclick=async()=>{
   }catch(e){$('sbNote').textContent=e.message;$('sbNote').classList.add('err')}
 };
 $('xIn').onclick=()=>{$('xNote').textContent='';$('xNote').classList.remove('err');$('xGo').disabled=false;$('xHelp').showModal()};
+let sugIds=[];
+$('xSug').onclick=async()=>{
+  const note=$('xNote');note.classList.remove('err');
+  if(!sess){note.textContent='sign in to submissions first to load suggestions';note.classList.add('err');return}
+  try{
+    const list=(await sb('/rest/v1/suggestions?status=eq.new&select=post_id,url&order=created_at.asc&limit=1000'))||[];
+    const have=new Set(rows.map(r=>(String(r.src||'').match(/status\/(\d+)/)||[])[1]).filter(Boolean));
+    const queued=new Set(($('xLinks').value.match(/status\/(\d+)/g)||[]).map(x=>x.slice(7)));
+    const fresh=list.filter(x=>!have.has(x.post_id)&&!queued.has(x.post_id));
+    sugIds=list.map(x=>x.post_id);
+    $('xLinks').value=[$('xLinks').value.trim(),...fresh.map(x=>x.url)].filter(Boolean).join('\n');
+    note.textContent=list.length?`${list.length} new suggestion${list.length>1?'s':''}: ${fresh.length} to import${list.length-fresh.length?`, ${list.length-fresh.length} already in the index`:''}. press import.`:'no new suggestions right now.';
+  }catch(err){note.textContent=err.message.includes('suggestions')?'run supabase-suggest.sql in supabase first':err.message;note.classList.add('err')}
+};
 $('xArch').onclick=()=>$('xArchFile').click();
 $('xArchFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -457,6 +471,8 @@ $('xGo').onclick=async()=>{
     const body=(old.trim()?old.trim()+'\n':'')+links.join('\n')+'\n';
     await gh('/contents/import-queue.txt',{method:'PUT',body:JSON.stringify({message:`queue ${links.length} x link${links.length>1?'s':''} for import`,content:btoa(unescape(encodeURIComponent(body))),branch:base,...(cur?{sha:cur.sha}:{})})});
     $('xLinks').value='';
+    // mark the suggestions that were just queued as picked up, so they show that way on the suggest page
+    if(sugIds.length&&sess){await sb(`/rest/v1/suggestions?post_id=in.(${sugIds.join(',')})`,{method:'PATCH',headers:{prefer:'return=minimal'},body:JSON.stringify({status:'picked'})}).catch(()=>{});sugIds=[]}
     note.textContent=`sent ${links.length} link${links.length>1?'s':''}. github is downloading them now. reload this page in a minute or two.`;
   }catch(e){note.textContent=e.message;note.classList.add('err');$('xGo').disabled=false}
 };
