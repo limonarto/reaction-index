@@ -14,7 +14,8 @@ const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'imag
 const UA = { 'user-agent': 'reaction-index-importer' };
 const slug = t => String(t || 'reaction').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 50) || 'reaction';
 const failed = [];
-let added = 0;
+let added = 0, noMedia = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
 async function lookup(id) {
   // fxtwitter first, vxtwitter as a backup. both are free public mirrors of x posts.
@@ -34,6 +35,7 @@ async function lookup(id) {
 }
 
 for (const line of lines) {
+  await wait(400); // go easy on the free mirror when importing hundreds
   const m = line.match(/(?:x|twitter|fxtwitter|vxtwitter|fixupx)\.com\/(?:#!\/)?(\w+)\/status(?:es)?\/(\d+)/i);
   if (!m) { failed.push(`${line}  # not an x post link`); continue; }
   const id = m[2];
@@ -41,7 +43,7 @@ for (const line of lines) {
     const post = await lookup(id);
     const src = `https://x.com/${post.author}/status/${id}`;
     if (have.has(src)) { console.log('already in the index', src); continue; }
-    if (!post.media.length) throw new Error('that post has no pics or clips');
+    if (!post.media.length) { noMedia++; console.log('no media, skipped', line); continue; }
     const base = post.text.replace(/https?:\/\/\S+/g, '').replace(/[@#]\w+/g, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 90);
     let n = 0;
     for (const media of post.media) {
@@ -74,4 +76,4 @@ for (const line of lines) {
 
 fs.writeFileSync('reactions.json', JSON.stringify(list, null, 1) + '\n');
 fs.writeFileSync(Q, failed.length ? '# these links didn\'t import. fix or delete them, then save again\n' + failed.join('\n') + '\n' : '');
-console.log(`added ${added}, failed ${failed.length}`);
+console.log(`added ${added}, skipped ${noMedia} without media, failed ${failed.length}`);

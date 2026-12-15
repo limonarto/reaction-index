@@ -157,7 +157,9 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
   <h2>import from x links</h2>
   <p>paste links to x posts, one per line. github downloads every pic and clip in them and adds each as a row linked back to its post, named from the post's text. then you rename and tag them here.</p>
   <textarea id="xLinks" rows="8" placeholder="https://x.com/someone/status/1234567890" aria-label="X post links"></textarea>
+  <div class="row" style="margin:-4px 0 14px"><button class="u" type="button" id="xArch">or pick like.js from your x archive</button><input type="file" id="xArchFile" accept=".js,.json,application/javascript,application/json" hidden></div>
   <div class="row"><button class="b dark" id="xGo" type="button">import</button><button class="u" type="button" id="xCancel">cancel</button><span class="note" id="xNote" aria-live="polite"></span></div>
+  <p class="note">your archive: on x go to settings → your account → download an archive of your data. when it's ready (about a day), unzip it and pick <code>data/like.js</code>. every post you liked with a pic or clip gets imported.</p>
   <p class="note">posts that are deleted, private or age-restricted can’t be imported. links that fail are kept in <code>import-queue.txt</code> in the repo with the reason.</p>
 </dialog>
 
@@ -417,6 +419,30 @@ $('sbGo').onclick=async()=>{
   }catch(e){$('sbNote').textContent=e.message;$('sbNote').classList.add('err')}
 };
 $('xIn').onclick=()=>{$('xNote').textContent='';$('xNote').classList.remove('err');$('xGo').disabled=false;$('xHelp').showModal()};
+$('xArch').onclick=()=>$('xArchFile').click();
+$('xArchFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const note=$('xNote');note.classList.remove('err');
+  try{
+    const txt=await f.text();
+    const data=JSON.parse(txt.slice(txt.indexOf('=')+1).trim().replace(/;$/,''));
+    const items=(Array.isArray(data)?data:[]).map(x=>x.like||x.tweet||x.bookmark||x).filter(x=>x&&(x.tweetId||x.id_str||x.id));
+    if(!items.length)throw new Error('no posts found in that file. pick data/like.js from the unzipped archive');
+    const have=new Set(rows.map(r=>(String(r.src||'').match(/status\/(\d+)/)||[])[1]).filter(Boolean));
+    const queued=new Set(($('xLinks').value.match(/status\/(\d+)/g)||[]).map(x=>x.slice(7)));
+    // posts with a pic or clip end in a t.co link in the archive text; skip the ones without
+    let noMedia=0,dupe=0;const out=[];
+    for(const it of items){
+      const id=String(it.tweetId||it.id_str||it.id);
+      const text=String(it.fullText||it.full_text||'');
+      if(text&&!/https:\/\/t\.co\//.test(text)){noMedia++;continue}
+      if(have.has(id)||queued.has(id)){dupe++;continue}
+      queued.add(id);out.push(`https://x.com/i/status/${id}`);
+    }
+    $('xLinks').value=[$('xLinks').value.trim(),...out].filter(Boolean).join('\n');
+    note.textContent=`found ${items.length} liked posts: ${out.length} to import, ${noMedia} skipped with no pic or clip${dupe?`, ${dupe} already added`:''}. press import.`;
+  }catch(err){note.textContent=err.message.startsWith('no posts')?err.message:'couldn’t read that file. pick data/like.js from the unzipped archive';note.classList.add('err')}
+};
 $('xCancel').onclick=()=>$('xHelp').close();
 $('xGo').onclick=async()=>{
   const links=$('xLinks').value.split(/\s+/).filter(l=>/(x|twitter)\.com\/\w+\/status\/\d+/i.test(l));
