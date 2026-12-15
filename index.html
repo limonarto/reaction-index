@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reaction index</title>
-<meta name="description" content="stan twitter reaction pics and clips. search, copy, post.">
+<meta name="description" content="stan twitter reaction pics and clips. search, copy, post, add your own.">
 <meta property="og:title" content="reaction index">
 <meta property="og:description" content="stan twitter reaction pics and clips. search, copy, post.">
 <meta name="twitter:card" content="summary">
@@ -86,6 +86,24 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
 .btn{justify-self:start;background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;min-height:44px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
 .btn:hover{background:#000}
 .fine{font-size:13px;opacity:.7}
+.f{gap:16px;width:100%;max-width:none}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.f label em{font-style:normal;font-weight:400;opacity:.65}
+.f input{font:16px/1.3 "Schibsted Grotesk",Arial,sans-serif;color:var(--blue);background:#f1f2ff;border:0;border-bottom:2px solid transparent;padding:11px 12px;outline:none;border-radius:0;min-height:44px}
+.f input:focus{border-bottom-color:var(--blue)}
+.f input::placeholder{color:rgba(31,43,255,.45)}
+.f [aria-invalid=true]{border-bottom-color:#e5173f}
+.f .drop{border:2px dashed rgba(31,43,255,.45);min-height:160px;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;font-weight:400}
+.f .drop[hidden]{display:none}
+.f .drop.on,.f .drop:hover{border-color:var(--blue);background:#f6f7ff}
+.f .drop[aria-invalid=true]{border-color:#e5173f}
+.drop img,.drop video{max-height:240px;max-width:100%;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.go{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.go .note{margin:0}
+.done p{font-size:17px;margin:0}
+#add{width:min(680px,100vw - 20px)}
+
 
 @media(max-width:760px){
  .shell{grid-template-columns:minmax(0,1fr);gap:0}
@@ -96,6 +114,7 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
  main{padding-top:4px}
  .grid{columns:2 140px;column-gap:10px}
  .d{grid-template-columns:minmax(0,1fr);padding:14px}
+ .two{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -123,17 +142,22 @@ dialog::backdrop{background:rgba(16,24,170,.9)}
 <dialog id="view" aria-label="Reaction"></dialog>
 
 <dialog id="add" aria-label="Add a reaction">
-  <div class="pop">
-    <div class="hd"><h2>add a reaction</h2><button class="u" type="button" data-close>close</button></div>
-    <p>submissions go through a short form on github. once it's approved it shows up here, usually within a day.</p>
-    <ol>
-      <li>drag your pic, gif or clip into the form (10 MB max for video)</li>
-      <li>give it a name and a few tags</li>
-      <li>paste the link to the post it came from, if there is one</li>
-    </ol>
-    <a class="btn" id="formLink" href="#" target="_blank" rel="noopener">open the form on github</a>
-    <p class="fine">you'll need a free github account to submit.</p>
+<form class="pop f" id="addForm" novalidate>
+  <div class="hd"><h2>add a reaction</h2><button class="u" type="button" data-close>close</button></div>
+  <label class="drop" id="drop" tabindex="0">
+    <span id="dropTxt">drop a pic, gif or clip here, or tap to choose</span>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,video/quicktime" hidden>
+  </label>
+  <label><span>name <em>what people would search for</em></span><input id="fName" maxlength="90" required placeholder="taylor gasping at the grammys"></label>
+  <div class="two">
+    <label>who or which fandom<input id="fWho" maxlength="60" placeholder="taylor swift"></label>
+    <label><span>tags <em>separated by commas</em></span><input id="fTags" maxlength="160" placeholder="shocked, gasp, screaming"></label>
   </div>
+  <label>use it when<input id="fUse" maxlength="160" placeholder="your fave drops a surprise album at midnight"></label>
+  <label>link to the original post<input id="fSrc" type="url" inputmode="url" maxlength="300" placeholder="https://x.com/someone/status/123"></label>
+  <div class="go"><button class="btn" id="fGo" type="submit">send for review</button><span class="note" id="fNote" aria-live="polite"></span></div>
+  <p class="fine" id="fFine">every reaction is checked before it goes up.</p>
+</form>
 </dialog>
 
 <dialog id="about" aria-label="About">
@@ -151,16 +175,21 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
 
+// to let people upload straight from the site with no account, fill these in
+// from supabase: project settings > api. the anon key is meant to be public.
+const SB={url:'',key:''};
+const sbOn=!!(SB.url&&SB.key);
+
 // repo is read from the github pages address: owner.github.io/repo
 const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'kissoflife82';
 const repo=location.hostname.endsWith('.github.io')?(location.pathname.split('/')[1]||owner+'.github.io'):'reaction-index';
 const issues=`https://github.com/${owner}/${repo}/issues/new`;
-$('formLink').href=issues+'?template=reaction.yml';
 $('takedown').href=issues+'?template=takedown.yml';
 
 let all=[],tag='',sort='new';
 const tagsOf=r=>Array.isArray(r.tags)?r.tags:[];
 const isVid=r=>/\.(mp4|webm|mov)$/i.test(r.file||'');
+const mediaUrl=r=>r.url||'media/'+encodeURIComponent(r.file);
 
 function match(r,q){
   if(tag&&!tagsOf(r).includes(tag))return false;
@@ -169,7 +198,7 @@ function match(r,q){
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
 }
 function tile(r){
-  const u='media/'+encodeURIComponent(r.file);
+  const u=esc(mediaUrl(r));
   const m=isVid(r)?`<video src="${u}" muted loop playsinline preload="metadata"></video><span class="v">clip</span>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`;
   return `<button class="it" type="button" data-id="${esc(r.id)}"><span class="m">${m}</span><span class="n">${esc(r.name)}</span>${r.who?`<span class="s">${esc(r.who)}</span>`:''}</button>`;
 }
@@ -188,9 +217,9 @@ function render(){
   else e.hidden=true;
 }
 
-function open(id){
+function show(id){
   const r=all.find(x=>x.id===id);if(!r)return;
-  const u='media/'+encodeURIComponent(r.file),src=safe(r.src),vid=isVid(r);
+  const u=esc(mediaUrl(r)),src=safe(r.src),vid=isVid(r);
   const page=location.origin+location.pathname+'#'+r.id;
   const post='https://x.com/intent/post?url='+encodeURIComponent(page);
   $('view').innerHTML=`<div class="d"><div class="m">${vid?`<video src="${u}" controls loop playsinline autoplay muted></video>`:`<img src="${u}" alt="${esc(r.name)}">`}</div><div>
@@ -224,7 +253,7 @@ $('view').addEventListener('click',async e=>{
   const t=e.target.closest('[data-t]');
   if(t){tag=t.dataset.t;$('q').value='';shut($('view'));render();scrollTo(0,0);return}
   if(e.target.id==='aCopy'){
-    try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch('media/'+encodeURIComponent(r.file)).then(x=>x.blob()).then(toPng)})]);note.textContent='copied. paste it into your post.'}
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(mediaUrl(r)).then(x=>x.blob()).then(toPng)})]);note.textContent='copied. paste it into your post.'}
     catch{note.textContent='your browser won’t copy images. save it instead.'}
   }
   if(e.target.id==='aLink'){
@@ -234,25 +263,92 @@ $('view').addEventListener('click',async e=>{
 });
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))shut(e.target.closest('dialog'));
-  if(e.target.closest('[data-add]'))$('add').showModal();
+  if(e.target.closest('[data-add]'))openAdd();
 });
 ['add','about'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))shut($(id))}));
 
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.id)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)show(b.dataset.id)});
 $('grid').addEventListener('pointerover',e=>{const v=e.target.closest('.it')?.querySelector('video');if(v)v.play().catch(()=>{})});
 $('grid').addEventListener('pointerout',e=>{const it=e.target.closest('.it');if(it&&!it.contains(e.relatedTarget))it.querySelector('video')?.pause()});
 $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tag=b.dataset.t;render()}});
 $('q').addEventListener('input',render);
 const setSort=s=>{sort=s;$('sNew').setAttribute('aria-pressed',s==='new');$('sAz').setAttribute('aria-pressed',s==='az');render()};
 $('sNew').onclick=()=>setSort('new');$('sAz').onclick=()=>setSort('az');
-$('navAdd').onclick=()=>$('add').showModal();
+$('navAdd').onclick=openAdd;
 $('navAbout').onclick=()=>$('about').showModal();
 
-const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h)open(h)};
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h)show(h)};
 addEventListener('hashchange',fromHash);
 
-fetch('reactions.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  all=Array.isArray(d)?d:[];
+let file=null;
+function pick(f){
+  file=null;$('drop').querySelectorAll('img,video').forEach(n=>n.remove());
+  $('dropTxt').textContent='drop a pic, gif or clip here, or tap to choose';
+  if(!f)return;
+  if(!/^(image\/(png|jpeg|gif|webp)|video\/(mp4|webm|quicktime))$/.test(f.type)){$('fNote').textContent='use a png, jpg, gif, webp, mp4, webm or mov.';return}
+  if(f.size>32*1024*1024){$('fNote').textContent='that file is over 32 MB.';return}
+  file=f;$('fNote').textContent='';$('drop').removeAttribute('aria-invalid');
+  const el=document.createElement(f.type.startsWith('video')?'video':'img');
+  el.src=URL.createObjectURL(f);if(el.tagName==='VIDEO'){el.muted=el.autoplay=el.loop=el.playsInline=true}
+  $('drop').prepend(el);$('dropTxt').textContent=f.name+', tap to change';
+  if(!$('fName').value)$('fName').value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').toLowerCase().slice(0,90);
+}
+function openAdd(){
+  if(!$('fName'))return location.reload();
+  $('addForm').reset();pick(null);$('fNote').textContent='';$('fGo').disabled=false;
+  $('addForm').querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
+  $('drop').hidden=!sbOn;
+  $('fGo').textContent=sbOn?'send for review':'continue on github';
+  $('fFine').textContent=sbOn?'every reaction is checked before it goes up.':'github opens with all of this filled in. drop your file there and press create. you need a free github account.';
+  $('add').showModal();
+}
+$('file').onchange=e=>pick(e.target.files[0]);
+$('drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('on')});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('on'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');pick(e.dataTransfer.files[0])});
+
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const note=$('fNote'),name=$('fName').value.trim().toLowerCase(),src=$('fSrc').value.trim();
+  const tags=[...new Set($('fTags').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean))].slice(0,12);
+  const row={name,who:$('fWho').value.trim().toLowerCase(),tags,use:$('fUse').value.trim().replace(/^use it when\s*/i,''),src};
+  $('addForm').querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
+  let bad='';
+  if(src&&!safe(src)){$('fSrc').setAttribute('aria-invalid','true');bad='the post link has to start with https://'}
+  if(!name){$('fName').setAttribute('aria-invalid','true');bad='give it a name.'}
+  if(sbOn&&!file){$('drop').setAttribute('aria-invalid','true');bad='add a pic or clip first.'}
+  if(bad){note.textContent=bad;return}
+  if(!sbOn){
+    const p=new URLSearchParams({template:'reaction.yml',title:'reaction: '+name,name,who:row.who,tags:tags.join(', '),use:row.use,src});
+    window.open(issues+'?'+p,'_blank','noopener');
+    note.textContent='opened github in a new tab.';return;
+  }
+  $('fGo').disabled=true;note.textContent='uploading…';
+  try{
+    const ext={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'}[file.type];
+    const path=crypto.randomUUID()+'.'+ext;
+    const h={apikey:SB.key,authorization:'Bearer '+SB.key};
+    const up=await fetch(`${SB.url}/storage/v1/object/media/${path}`,{method:'POST',headers:{...h,'content-type':file.type},body:file});
+    if(!up.ok)throw new Error('upload');
+    note.textContent='saving…';
+    const ins=await fetch(`${SB.url}/rest/v1/submissions`,{method:'POST',headers:{...h,'content-type':'application/json',prefer:'return=minimal'},body:JSON.stringify({...row,file:path})});
+    if(!ins.ok)throw new Error('save');
+    $('addForm').innerHTML=`<div class="hd"><h2>sent</h2><button class="u" type="button" data-close>close</button></div><div class="done"><p>thanks. “${esc(name)}” will show up here once it's approved.</p></div>`;
+  }catch(err){
+    note.textContent=err.message==='upload'?'the upload didn’t go through. check the file and try again.':'couldn’t save it. try again in a minute.';
+    $('fGo').disabled=false;
+  }
+});
+
+const slug=t=>String(t||'reaction').normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_-]+/g,'-').slice(0,40)||'reaction';
+const local=fetch('reactions.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>Array.isArray(d)?d:[]);
+const remote=!sbOn?Promise.resolve([]):fetch(`${SB.url}/rest/v1/submissions?approved=eq.true&select=id,name,who,tags,use,src,file,created_at&order=created_at.desc`,{headers:{apikey:SB.key,authorization:'Bearer '+SB.key}})
+  .then(r=>r.ok?r.json():[])
+  .then(rows=>rows.map(x=>({...x,id:slug(x.name)+'-'+String(x.id).slice(0,6),tags:Array.isArray(x.tags)?x.tags:[],added:x.created_at,url:`${SB.url}/storage/v1/object/public/media/${encodeURIComponent(x.file)}`})))
+  .catch(()=>[]);
+Promise.all([local,remote]).then(([a,b])=>{
+  all=[...a,...b];
   $('status').textContent=all.length+(all.length===1?' reaction':' reactions');
   render();fromHash();
 }).catch(()=>{$('status').textContent='couldn’t load the index. refresh to try again.';render()});
