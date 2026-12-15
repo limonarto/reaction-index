@@ -23,7 +23,7 @@ header{background:var(--blue);color:#fff;padding:14px max(16px,2vw);display:flex
 header h1{font:800 26px/.9 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0}
 header h1 a{text-decoration:none}
 header .sp{flex:1}
-header .st{font-size:13px;opacity:.8}
+header .st{font-size:13px;opacity:.8;flex:1 1 120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b{min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:700;background:#fff;color:var(--blue)}
 .b:hover{background:#ffe94d}
 .b:disabled{opacity:.45;cursor:default;background:#fff}
@@ -37,6 +37,7 @@ header .st{font-size:13px;opacity:.8}
 .tools input[type=search]{min-height:38px;border:0;background:var(--tint);padding:0 12px;width:min(300px,100%);font-size:15px;outline-offset:0}
 .tools label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
 .tools .n{color:var(--soft);font-size:13px}
+.tools .links{display:flex;gap:16px;flex-wrap:wrap}
 .bulk{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--tint);padding:6px 10px}
 .bulk.on{display:flex}
 .bulk input{min-height:34px;border:1px solid var(--line);background:#fff;padding:0 8px;width:150px}
@@ -82,6 +83,7 @@ dialog::backdrop{background:rgba(16,24,170,.85)}
 dialog h2{font:800 32px/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0 0 12px;color:var(--blue)}
 dialog ol{padding-left:20px;display:grid;gap:8px;margin:0 0 16px}
 dialog input{width:100%;min-height:44px;border:0;background:var(--tint);padding:0 12px;font-size:16px;margin:6px 0 12px}
+dialog textarea{width:100%;border:0;background:var(--tint);padding:10px 12px;font:15px/1.5 "Schibsted Grotesk",Arial,sans-serif;margin:6px 0 12px;resize:vertical}
 dialog .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .note{font-size:13px;color:var(--soft)}
 .err{color:var(--red)}
@@ -93,8 +95,7 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
 <header>
   <h1><a href="./">reaction index</a> editor</h1>
   <span class="st" id="st">not signed in</span>
-  <span class="sp"></span>
-  <button class="b ghost" id="discard" type="button" disabled>discard changes</button>
+  <button class="b ghost" id="discard" type="button" disabled>discard</button>
   <button class="b" id="save" type="button" disabled>save</button>
   <button class="b ghost" id="who" type="button">github sign in</button>
   <button class="b ghost" id="sbWho" type="button">submissions sign in</button>
@@ -107,8 +108,9 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
   <label><input type="checkbox" class="chk" id="fPend"> pending submissions</label>
   <span class="n" id="cnt"></span>
   <span class="sp" style="flex:1"></span>
+  <span class="links"><button class="u" type="button" id="xIn">import x links</button>
   <button class="u" type="button" id="csvIn">import csv</button>
-  <button class="u" type="button" id="csvOut">export csv</button>
+  <button class="u" type="button" id="csvOut">export csv</button></span>
   <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
   <div class="bulk" id="bulk">
     <strong id="selN"></strong>
@@ -149,6 +151,14 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
   <input id="sbEmail" type="email" autocomplete="username" placeholder="email" aria-label="Email">
   <input id="sbPass" type="password" autocomplete="current-password" placeholder="password" aria-label="Password">
   <div class="row"><button class="b dark" id="sbGo" type="button">sign in</button><button class="u" type="button" id="sbCancel">cancel</button><span class="note" id="sbNote"></span></div>
+</dialog>
+
+<dialog id="xHelp">
+  <h2>import from x links</h2>
+  <p>paste links to x posts, one per line. github downloads every pic and clip in them and adds each as a row linked back to its post, named from the post's text. then you rename and tag them here.</p>
+  <textarea id="xLinks" rows="8" placeholder="https://x.com/someone/status/1234567890" aria-label="X post links"></textarea>
+  <div class="row"><button class="b dark" id="xGo" type="button">import</button><button class="u" type="button" id="xCancel">cancel</button><span class="note" id="xNote" aria-live="polite"></span></div>
+  <p class="note">posts that are deleted, private or age-restricted can’t be imported. links that fail are kept in <code>import-queue.txt</code> in the repo with the reason.</p>
 </dialog>
 
 <dialog id="csvHelp">
@@ -405,6 +415,23 @@ $('sbGo').onclick=async()=>{
     if(!me||!me.length){keepSess(null);throw new Error('signed in, but this account isn’t in the admins table yet')}
     $('sbSign').close();const keep=rows.filter(r=>r._new);await load();rows.unshift(...keep);render();
   }catch(e){$('sbNote').textContent=e.message;$('sbNote').classList.add('err')}
+};
+$('xIn').onclick=()=>{$('xNote').textContent='';$('xNote').classList.remove('err');$('xGo').disabled=false;$('xHelp').showModal()};
+$('xCancel').onclick=()=>$('xHelp').close();
+$('xGo').onclick=async()=>{
+  const links=$('xLinks').value.split(/\s+/).filter(l=>/(x|twitter)\.com\/\w+\/status\/\d+/i.test(l));
+  const note=$('xNote');note.classList.remove('err');
+  if(!links.length){note.textContent='no x post links found';note.classList.add('err');return}
+  if(!token){$('xHelp').close();$('signin').showModal();return}
+  $('xGo').disabled=true;note.textContent='sending…';
+  try{
+    const cur=await gh(`/contents/import-queue.txt?ref=${base}`).catch(()=>null);
+    const old=cur?decodeURIComponent(escape(atob(cur.content.replace(/\n/g,'')))):'';
+    const body=(old.trim()?old.trim()+'\n':'')+links.join('\n')+'\n';
+    await gh('/contents/import-queue.txt',{method:'PUT',body:JSON.stringify({message:`queue ${links.length} x link${links.length>1?'s':''} for import`,content:btoa(unescape(encodeURIComponent(body))),branch:base,...(cur?{sha:cur.sha}:{})})});
+    $('xLinks').value='';
+    note.textContent=`sent ${links.length} link${links.length>1?'s':''}. github is downloading them now. reload this page in a minute or two.`;
+  }catch(e){note.textContent=e.message;note.classList.add('err');$('xGo').disabled=false}
 };
 $('discard').onclick=()=>{if(confirm('throw away every unsaved change?'))load()};
 addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});

@@ -10,6 +10,7 @@ go to `/admin.html` on the site (limonarto.github.io/reaction-index/admin.html).
 - type straight into the cells to name, tag and link them. arrow keys move up and down
 - tick rows to add or remove tags, set who, or delete in bulk
 - "needs tags" shows only untagged rows
+- import x links: paste links to x posts and github downloads their pics and clips into new rows, each linked back to its post (uses the free fxtwitter / vxtwitter mirrors). links that fail stay in `import-queue.txt` with the reason
 - import csv (columns `file,name,who,tags,use,src`, matched by file name) to fill in lots at once, export csv to get a copy
 - "save" commits everything to this repo in one go. the site updates about a minute later
 
