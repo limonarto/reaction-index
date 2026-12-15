@@ -48,13 +48,19 @@ for (const line of lines) {
       n++;
       const res = await fetch(media.url, { headers: UA });
       if (!res.ok) throw new Error('media download failed ' + res.status);
+      const size = Number(res.headers.get('content-length') || 0);
+      if (size > 95 * 1024 * 1024) throw new Error('that clip is over 95 MB, which github can’t store');
       const type = (res.headers.get('content-type') || '').split(';')[0];
       const ext = EXT[type] || (media.type === 'photo' ? 'jpg' : 'mp4');
       const name = (base || `${post.author} reaction`) + (post.media.length > 1 ? ` ${n}` : '');
-      let rid = slug(name), k = 2;
-      while (taken.has(rid)) rid = `${slug(name)}-${k++}`;
+      // names in other scripts (korean, japanese…) give an empty slug, so fall back to the poster and post id
+      const stem = /[a-z]/.test(slug(name)) && slug(name) !== 'reaction' ? slug(name) : slug(`${post.author}-${id}`) + (post.media.length > 1 ? `-${n}` : '');
+      let rid = stem, k = 2;
+      while (taken.has(rid)) rid = `${stem}-${k++}`;
       taken.add(rid);
-      fs.writeFileSync(`media/${rid}.${ext}`, Buffer.from(await res.arrayBuffer()));
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > 95 * 1024 * 1024) throw new Error('that clip is over 95 MB, which github can’t store');
+      fs.writeFileSync(`media/${rid}.${ext}`, buf);
       list.push({ id: rid, name, who: '', tags: [], use: '', src, file: `${rid}.${ext}`, added: new Date().toISOString() });
       added++;
     }
