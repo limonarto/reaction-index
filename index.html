@@ -181,7 +181,7 @@ const SB={url:'https://igflizphpexulpidxtfr.supabase.co',key:'eyJhbGciOiJIUzI1Ni
 const sbOn=!!(SB.url&&SB.key);
 
 // repo is read from the github pages address: owner.github.io/repo
-const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'kissoflife82';
+const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'limonarto';
 const repo=location.hostname.endsWith('.github.io')?(location.pathname.split('/')[1]||owner+'.github.io'):'reaction-index';
 const issues=`https://github.com/${owner}/${repo}/issues/new`;
 $('takedown').href=issues+'?template=takedown.yml';

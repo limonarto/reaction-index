@@ -162,7 +162,7 @@ code{background:var(--tint);padding:1px 5px;font-size:13px}
 {
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'kissoflife82';
+const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'limonarto';
 const repo=location.hostname.endsWith('.github.io')?(location.pathname.split('/')[1]||owner+'.github.io'):'reaction-index';
 const API=`https://api.github.com/repos/${owner}/${repo}`;
 $('repoName').textContent=`${owner}/${repo}`;

@@ -4,7 +4,7 @@ stan twitter reaction pics and clips, searchable. a static site on github pages.
 
 ## the editor
 
-go to `/admin.html` on the site (kissoflife82.github.io/reaction-index/admin.html). it's a spreadsheet of every reaction:
+go to `/admin.html` on the site (limonarto.github.io/reaction-index/admin.html). it's a spreadsheet of every reaction:
 
 - drop in a whole folder of pics and clips: each becomes a new row
 - type straight into the cells to name, tag and link them. arrow keys move up and down
