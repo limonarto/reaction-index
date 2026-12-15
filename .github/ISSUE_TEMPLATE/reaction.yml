@@ -1,0 +1,41 @@
+name: add a reaction
+description: submit a reaction pic or clip to the index
+title: "reaction: "
+labels: ["submission"]
+body:
+  - type: textarea
+    id: media
+    attributes:
+      label: the pic, gif or clip
+      description: drag it in here. one file per submission. clips up to 10 MB.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: name
+      description: what people would search for
+      placeholder: taylor gasping at the grammys
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: who or which fandom
+      placeholder: taylor swift
+  - type: input
+    id: tags
+    attributes:
+      label: tags
+      description: separated by commas
+      placeholder: shocked, gasp, screaming
+  - type: input
+    id: use
+    attributes:
+      label: use it when
+      placeholder: your fave drops a surprise album at midnight
+  - type: input
+    id: src
+    attributes:
+      label: link to the original post
+      placeholder: https://x.com/someone/status/123

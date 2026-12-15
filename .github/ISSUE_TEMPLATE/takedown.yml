@@ -1,0 +1,15 @@
+name: take something down
+description: ask for a reaction to be removed
+title: "takedown: "
+labels: ["takedown"]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: link to the reaction on the site
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: why

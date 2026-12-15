@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reaction index</title>
+<meta name="description" content="stan twitter reaction pics and clips. search, copy, post.">
+<meta property="og:title" content="reaction index">
+<meta property="og:description" content="stan twitter reaction pics and clips. search, copy, post.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1f2bff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='white' text-anchor='middle'%3Eri%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blue:#1f2bff;--deep:#1420c9;--ink:#fff;--soft:rgba(255,255,255,.66);--line:rgba(255,255,255,.28);--tile:#2b37ff;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blue);color:var(--ink);font:15px/1.4 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.shell{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1440px;margin:0 auto;padding:0 max(16px,2.4vw)}
+aside{position:sticky;top:0;align-self:start;height:100dvh;display:flex;flex-direction:column;gap:18px;padding:22px 0 20px;overflow-y:auto}
+.mark{display:block;font:900 clamp(44px,4.6vw,64px)/.84 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.035em;color:#fff;text-decoration:none}
+.mark span{display:block}
+.sub{color:var(--soft);font-size:14px;margin-top:-4px}
+.q{display:flex;align-items:center;gap:10px;background:#fff;color:var(--blue);padding:0 12px;min-height:48px}
+.q input{flex:1;font:500 16px/1.2 Archivo,Arial,sans-serif;border:0;background:none;color:var(--blue);padding:12px 0;outline:none;border-radius:0;-webkit-appearance:none}
+.q input::placeholder{color:rgba(31,43,255,.55)}
+.q input::-webkit-search-cancel-button{display:none}
+.q span{font-size:13px;white-space:nowrap}
+.q:focus-within{outline:2px solid #fff;outline-offset:3px}
+.tags{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.tags button{min-height:30px;display:flex;gap:8px;align-items:baseline;color:var(--soft);font-size:15px}
+.tags button small{font-size:13px;opacity:.7}
+.tags button[aria-pressed=true]{color:#fff;font-weight:700}
+.tags button:hover{color:#fff}
+.bar{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--soft)}
+.bar button{color:var(--soft);min-height:28px}.bar button[aria-pressed=true]{color:#fff;text-decoration:underline}
+.side-foot{margin-top:auto;display:grid;gap:4px;font-size:14px}
+.side-foot button,.side-foot a{min-height:32px;display:inline-flex;align-items:center;justify-self:start}
+.add{background:#fff;color:var(--blue);font-weight:700;padding:0 16px;min-height:44px;justify-self:start;margin-bottom:6px}
+.add:hover{background:#ffe94d}
+
+main{padding:22px 0 40px}
+.status{font-size:13px;color:var(--soft);margin:6px 0 16px;min-height:18px}
+.grid{columns:4 210px;column-gap:14px}
+.it{break-inside:avoid;margin:0 0 20px;display:block;width:100%}
+.it .m{background:var(--tile);display:block;position:relative}
+.it img,.it video{display:block;width:100%;height:auto}
+.it .v{position:absolute;left:6px;top:6px;font-size:12px;font-weight:700;background:#fff;color:var(--blue);padding:1px 6px}
+.it .n,.it .s{display:block}
+.it .n{margin-top:7px;font-weight:600;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+.it .s{color:var(--soft);font-size:13px}
+.it:hover .m{outline:2px solid #fff;outline-offset:-2px}
+
+.empty{padding:40px 0 80px;max-width:520px;font-size:16px}
+.empty p{margin:0 0 10px;font:800 clamp(28px,4vw,44px)/.95 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.03em}
+.empty span{color:var(--soft)}
+.legal{font-size:13px;color:var(--soft);margin-top:24px;max-width:60ch}
+
+dialog{border:0;padding:0;background:var(--paper);color:var(--blue);width:min(1000px,100vw - 20px);max-width:none;max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:rgba(16,24,170,.9)}
+.d{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;padding:20px}
+.d .m img,.d .m video{display:block;max-width:100%;max-height:74dvh;margin:0 auto;background:#eef0ff}
+.d h2{font:900 clamp(30px,3.6vw,44px)/.92 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.035em;margin:0 0 10px}
+.d .s{margin:0 0 14px;opacity:.75}
+.d .use{font-size:16px;margin:0 0 14px;max-width:40ch}
+.d .t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.d .t button{min-height:32px;padding:0 10px;border:1px solid var(--blue);font-size:14px}
+.d .t button:hover{background:var(--blue);color:#fff}
+.acts{display:grid;gap:2px;justify-items:start;border-top:1px solid rgba(31,43,255,.25);padding-top:10px}
+.acts a,.acts button{min-height:38px;display:inline-flex;align-items:center;font-size:16px;font-weight:600}
+.acts .off{opacity:.6;font-size:14px;min-height:38px;display:inline-flex;align-items:center}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.hd > button{font-size:14px;min-height:32px}
+.note{opacity:.75;min-height:20px;margin-top:6px;font-size:13px}
+.pop{padding:22px;display:grid;gap:14px;max-width:620px}
+.pop h2{font:900 38px/.92 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 125;letter-spacing:-.035em;margin:0}
+.pop p{margin:0;font-size:16px;max-width:52ch}
+.pop ol{margin:0;padding-left:20px;font-size:15px;display:grid;gap:6px}
+.btn{justify-self:start;background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;min-height:44px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{background:#000}
+.fine{font-size:13px;opacity:.7}
+
+@media(max-width:760px){
+ .shell{grid-template-columns:minmax(0,1fr);gap:0}
+ aside{position:static;height:auto;padding-bottom:6px;gap:14px}
+ .mark{font-size:clamp(48px,15vw,72px)}
+ .tags{flex-direction:row;overflow-x:auto;gap:14px;scrollbar-width:none;padding-bottom:2px}
+ .tags button{flex:none}
+ .side-foot{margin-top:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+ .add{margin:0}
+ main{padding-top:4px}
+ .grid{columns:2 140px;column-gap:10px}
+ .d{grid-template-columns:minmax(0,1fr);padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <a class="mark" href="./" id="home" aria-label="reaction index, home"><span>reaction</span><span>index</span></a>
+    <div class="sub">stan twitter pics and clips</div>
+    <label class="q"><input id="q" type="search" placeholder="crying, mother, gasp…" autocomplete="off" aria-label="Search reactions"><span id="count"></span></label>
+    <div class="tags" id="tags"></div>
+    <div class="bar">sort <button id="sNew" aria-pressed="true" type="button">newest</button><button id="sAz" aria-pressed="false" type="button">a–z</button></div>
+    <div class="side-foot">
+      <button class="add" type="button" id="navAdd">add a reaction</button>
+      <button class="u" type="button" id="navAbout">about</button>
+    </div>
+  </aside>
+  <main>
+    <div class="status" id="status">loading</div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden></div>
+    <p class="legal">fan-made. every pic belongs to whoever made it. if one is yours and you want it down, <a href="#" id="takedown">open an issue</a>.</p>
+  </main>
+</div>
+
+<dialog id="view" aria-label="Reaction"></dialog>
+
+<dialog id="add" aria-label="Add a reaction">
+  <div class="pop">
+    <div class="hd"><h2>add a reaction</h2><button class="u" type="button" data-close>close</button></div>
+    <p>submissions go through a short form on github. once it's approved it shows up here, usually within a day.</p>
+    <ol>
+      <li>drag your pic, gif or clip into the form (10 MB max for video)</li>
+      <li>give it a name and a few tags</li>
+      <li>paste the link to the post it came from, if there is one</li>
+    </ol>
+    <a class="btn" id="formLink" href="#" target="_blank" rel="noopener">open the form on github</a>
+    <p class="fine">you'll need a free github account to submit.</p>
+  </div>
+</dialog>
+
+<dialog id="about" aria-label="About">
+  <div class="pop">
+    <div class="hd"><h2>about</h2><button class="u" type="button" data-close>close</button></div>
+    <p>the reaction pics and clips stan twitter actually uses, in one place. search by what's happening or by who's in it.</p>
+    <p>to post one: open it, copy the image, then press post on x and paste it into the draft. clips can't be copied, so save them first.</p>
+    <p>each entry links back to the post it came from, when there is one.</p>
+  </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const safe=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
+
+// repo is read from the github pages address: owner.github.io/repo
+const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'kissoflife82';
+const repo=location.hostname.endsWith('.github.io')?(location.pathname.split('/')[1]||owner+'.github.io'):'reaction-index';
+const issues=`https://github.com/${owner}/${repo}/issues/new`;
+$('formLink').href=issues+'?template=reaction.yml';
+$('takedown').href=issues+'?template=takedown.yml';
+
+let all=[],tag='',sort='new';
+const tagsOf=r=>Array.isArray(r.tags)?r.tags:[];
+const isVid=r=>/\.(mp4|webm|mov)$/i.test(r.file||'');
+
+function match(r,q){
+  if(tag&&!tagsOf(r).includes(tag))return false;
+  if(!q)return true;
+  const hay=[r.name,r.who,r.use,...tagsOf(r)].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function tile(r){
+  const u='media/'+encodeURIComponent(r.file);
+  const m=isVid(r)?`<video src="${u}" muted loop playsinline preload="metadata"></video><span class="v">clip</span>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`;
+  return `<button class="it" type="button" data-id="${esc(r.id)}"><span class="m">${m}</span><span class="n">${esc(r.name)}</span>${r.who?`<span class="s">${esc(r.who)}</span>`:''}</button>`;
+}
+function render(){
+  const q=$('q').value.trim();
+  const list=all.filter(r=>match(r,q)).sort(sort==='az'?(a,b)=>String(a.name).localeCompare(b.name):(a,b)=>String(b.added).localeCompare(String(a.added)));
+  $('grid').innerHTML=list.map(tile).join('');
+  $('count').textContent=all.length?list.length+(list.length===1?' result':' results'):'';
+  const n={};all.forEach(r=>tagsOf(r).forEach(t=>n[t]=(n[t]||0)+1));
+  const top=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,16);
+  if(tag&&!top.includes(tag))top.unshift(tag);
+  $('tags').innerHTML=all.length?[`<button type="button" data-t="" aria-pressed="${!tag}">all</button>`,...top.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===tag}">${esc(t)}<small>${n[t]||0}</small></button>`)].join(''):'';
+  const e=$('empty');
+  if(!all.length){e.hidden=false;e.innerHTML=`<p>nothing here yet.</p><span>the index starts with the first reaction someone adds. <button class="u" type="button" data-add>add one</button></span>`}
+  else if(!list.length){e.hidden=false;e.innerHTML=`<p>nothing for “${esc(q||tag)}”.</p><span>try another word, or <button class="u" type="button" data-add>add it yourself</button>.</span>`}
+  else e.hidden=true;
+}
+
+function open(id){
+  const r=all.find(x=>x.id===id);if(!r)return;
+  const u='media/'+encodeURIComponent(r.file),src=safe(r.src),vid=isVid(r);
+  const page=location.origin+location.pathname+'#'+r.id;
+  const post='https://x.com/intent/post?url='+encodeURIComponent(page);
+  $('view').innerHTML=`<div class="d"><div class="m">${vid?`<video src="${u}" controls loop playsinline autoplay muted></video>`:`<img src="${u}" alt="${esc(r.name)}">`}</div><div>
+    <div class="hd"><h2>${esc(r.name)}</h2><button class="u" type="button" data-close>close</button></div>
+    ${r.who?`<p class="s">${esc(r.who)}</p>`:''}
+    ${r.use?`<p class="use">use it when ${esc(r.use)}</p>`:''}
+    <div class="t">${tagsOf(r).map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="acts">
+      ${vid?'':`<button class="u" type="button" id="aCopy">copy image</button>`}
+      <a href="${u}" download="${esc(r.file)}">save ${vid?'clip':'image'}</a>
+      <a href="${post}" target="_blank" rel="noopener">post on x</a>
+      ${src?`<a href="${esc(src)}" target="_blank" rel="noopener">see the original post</a>`:`<span class="off">no original post linked</span>`}
+      <button class="u" type="button" id="aLink">copy link to this reaction</button>
+    </div>
+    <div class="note" id="aNote" aria-live="polite"></div>
+  </div></div>`;
+  $('view').dataset.id=id;
+  if(!$('view').open)$('view').showModal();
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+const shut=d=>d.open&&d.close();
+$('view').addEventListener('close',()=>{$('view').querySelector('video')?.pause();if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+
+function toPng(b){
+  if(b.type==='image/png')return Promise.resolve(b);
+  return createImageBitmap(b).then(i=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return new Promise(r=>c.toBlob(r,'image/png'))});
+}
+$('view').addEventListener('click',async e=>{
+  const r=all.find(x=>x.id===$('view').dataset.id),note=$('aNote');
+  if(e.target===$('view'))return shut($('view'));
+  const t=e.target.closest('[data-t]');
+  if(t){tag=t.dataset.t;$('q').value='';shut($('view'));render();scrollTo(0,0);return}
+  if(e.target.id==='aCopy'){
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch('media/'+encodeURIComponent(r.file)).then(x=>x.blob()).then(toPng)})]);note.textContent='copied. paste it into your post.'}
+    catch{note.textContent='your browser won’t copy images. save it instead.'}
+  }
+  if(e.target.id==='aLink'){
+    try{await navigator.clipboard.writeText(location.origin+location.pathname+'#'+r.id);note.textContent='link copied.'}
+    catch{note.textContent=location.origin+location.pathname+'#'+r.id}
+  }
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-close]'))shut(e.target.closest('dialog'));
+  if(e.target.closest('[data-add]'))$('add').showModal();
+});
+['add','about'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))shut($(id))}));
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.id)});
+$('grid').addEventListener('pointerover',e=>{const v=e.target.closest('.it')?.querySelector('video');if(v)v.play().catch(()=>{})});
+$('grid').addEventListener('pointerout',e=>{const it=e.target.closest('.it');if(it&&!it.contains(e.relatedTarget))it.querySelector('video')?.pause()});
+$('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tag=b.dataset.t;render()}});
+$('q').addEventListener('input',render);
+const setSort=s=>{sort=s;$('sNew').setAttribute('aria-pressed',s==='new');$('sAz').setAttribute('aria-pressed',s==='az');render()};
+$('sNew').onclick=()=>setSort('new');$('sAz').onclick=()=>setSort('az');
+$('navAdd').onclick=()=>$('add').showModal();
+$('navAbout').onclick=()=>$('about').showModal();
+
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h)open(h)};
+addEventListener('hashchange',fromHash);
+
+fetch('reactions.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  all=Array.isArray(d)?d:[];
+  $('status').textContent=all.length+(all.length===1?' reaction':' reactions');
+  render();fromHash();
+}).catch(()=>{$('status').textContent='couldn’t load the index. refresh to try again.';render()});
+}
+</script>
+</body>
+</html>
