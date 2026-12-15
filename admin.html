@@ -253,7 +253,8 @@ function visible(){
     return A.localeCompare(B)*sortD;
   });
 }
-function src(r){return r._url||('media/'+encodeURIComponent(r.file))}
+const libUrl=f=>`${SB.url}/storage/v1/object/public/media/lib/${encodeURIComponent(f)}`;
+function src(r){return r._url||(r.sb?libUrl(r.file):'media/'+encodeURIComponent(r.file))}
 function row(r){
   const k=key(r),cls=[r._new?'new':'',r._del?'del':'',sel.has(k)?'sel':'',r._sb&&!r.approved?'pending':''].join(' ');
   const th=isVid(r)?`<video class="thumb" src="${esc(src(r))}" muted preload="metadata"></video>`:`<img class="thumb" src="${esc(src(r))}" alt="" loading="lazy">`;
@@ -496,6 +497,9 @@ $('save').onclick=async()=>{
       const commit=await gh(`/git/commits/${head}`);
       const remote=await gh(`/contents/reactions.json?ref=${head}`,{headers:{accept:'application/vnd.github.raw+json'}}).catch(()=>[]);
       const mine=rows.filter(r=>!r._sb);
+      // files the github action moved to supabase since this page loaded keep their new home
+      const remoteSb=new Set((Array.isArray(remote)?remote:[]).filter(x=>x.sb).map(x=>x.id));
+      mine.forEach(r=>{if(remoteSb.has(r.id))r.sb=true});
       // keep anything added on github since this page loaded (for example by the approval action)
       const extra=(Array.isArray(remote)?remote:[]).filter(r=>!loadedIds.has(r.id)&&!mine.some(x=>x.id===r.id));
       const taken=new Set([...mine.map(r=>r.id),...extra.map(r=>r.id)].filter(Boolean));
@@ -504,12 +508,22 @@ $('save').onclick=async()=>{
       for(const r of news){
         i++;setSt(`uploading ${i} of ${news.length}…`);
         let id=slug(r.name),n=2;while(taken.has(id))id=`${slug(r.name)}-${n++}`;taken.add(id);
-        const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(r._new),encoding:'base64'})});
         r.id=id;r.file=`${id}.${r._ext}`;r.added=new Date().toISOString();
-        tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:blob.sha});
+        if(sess){
+          // signed in to submissions: the file goes straight to supabase storage
+          await sb(`/storage/v1/object/media/lib/${encodeURIComponent(r.file)}`,{method:'POST',headers:{'content-type':r._new.type,'x-upsert':'true'},body:r._new});
+          r.sb=true;
+        }else{
+          // otherwise it goes to github, and the "move media to supabase" action moves it within a minute
+          const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(r._new),encoding:'base64'})});
+          tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:blob.sha});
+        }
       }
-      for(const r of mine.filter(r=>r._del&&r.file))tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:null});
-      const out=[...mine.filter(r=>!r._del),...extra].map(r=>{const o={id:r.id,name:String(r.name).trim(),who:r.who||'',tags:r.tags||[],use:r.use||'',src:r.src||'',file:r.file,added:r.added||new Date().toISOString()};if(r.issue)o.issue=r.issue;return o});
+      for(const r of mine.filter(r=>r._del&&r.file)){
+        if(r.sb){if(sess)await sb(`/storage/v1/object/media/lib/${encodeURIComponent(r.file)}`,{method:'DELETE'}).catch(()=>{})}
+        else tree.push({path:'media/'+r.file,mode:'100644',type:'blob',sha:null});
+      }
+      const out=[...mine.filter(r=>!r._del),...extra].map(r=>{const o={id:r.id,name:String(r.name).trim(),who:r.who||'',tags:r.tags||[],use:r.use||'',src:r.src||'',file:r.file,added:r.added||new Date().toISOString()};if(r.sb)o.sb=true;if(r.issue)o.issue=r.issue;return o});
       tree.push({path:'reactions.json',mode:'100644',type:'blob',content:JSON.stringify(out,null,1)+'\n'});
       setSt('saving to github…');
       const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree})});

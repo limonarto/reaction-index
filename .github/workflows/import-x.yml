@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/import-x.mjs
+      - run: node scripts/to-supabase.mjs
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       - name: commit
         run: |
           git config user.name "reaction-bot"

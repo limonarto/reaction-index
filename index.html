@@ -189,7 +189,7 @@ $('takedown').href=issues+'?template=takedown.yml';
 let all=[],tag='',sort='new';
 const tagsOf=r=>Array.isArray(r.tags)?r.tags:[];
 const isVid=r=>/\.(mp4|webm|mov)$/i.test(r.file||'');
-const mediaUrl=r=>r.url||'media/'+encodeURIComponent(r.file);
+const mediaUrl=r=>r.url||(r.sb?`${SB.url}/storage/v1/object/public/media/lib/${encodeURIComponent(r.file)}`:'media/'+encodeURIComponent(r.file));
 
 function match(r,q){
   if(tag&&!tagsOf(r).includes(tag))return false;
@@ -229,7 +229,7 @@ function show(id){
     <div class="t">${tagsOf(r).map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="acts">
       ${vid?'':`<button class="u" type="button" id="aCopy">copy image</button>`}
-      <a href="${u}" download="${esc(r.file)}">save ${vid?'clip':'image'}</a>
+      <button class="u" type="button" id="aSave">save ${vid?'clip':'image'}</button>
       <a href="${post}" target="_blank" rel="noopener">post on x</a>
       ${src?`<a href="${esc(src)}" target="_blank" rel="noopener">see the original post</a>`:`<span class="off">no original post linked</span>`}
       <button class="u" type="button" id="aLink">copy link to this reaction</button>
@@ -255,6 +255,14 @@ $('view').addEventListener('click',async e=>{
   if(e.target.id==='aCopy'){
     try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(mediaUrl(r)).then(x=>x.blob()).then(toPng)})]);note.textContent='copied. paste it into your post.'}
     catch{note.textContent='your browser won’t copy images. save it instead.'}
+  }
+  if(e.target.id==='aSave'){
+    note.textContent='saving…';
+    try{
+      const blob=await fetch(mediaUrl(r)).then(x=>{if(!x.ok)throw 0;return x.blob()});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.file||'reaction';document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);note.textContent='saved.';
+    }catch{note.textContent='couldn’t save it. long-press or right-click the '+(isVid(r)?'clip':'image')+' to save instead.'}
   }
   if(e.target.id==='aLink'){
     try{await navigator.clipboard.writeText(location.origin+location.pathname+'#'+r.id);note.textContent='link copied.'}

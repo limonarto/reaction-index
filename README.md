@@ -45,3 +45,12 @@ to remove one, delete its entry and its file.
 1. settings → pages → deploy from branch `main`, folder `/ (root)`
 2. settings → actions → general → workflow permissions → read and write
 3. issues → labels → create `approved`, `submission` and `takedown`
+
+## where the files live
+
+pics and clips are stored in supabase storage (bucket `media`, folder `lib/`). a reaction with `"sb": true` in `reactions.json` loads from there; one without it still loads from `media/` in this repo.
+
+- the "move media to supabase" action moves anything in `media/` to supabase and removes it from the repo. it runs on its own after imports, approvals and editor saves, and you can run it by hand from the actions tab.
+- it needs a repo secret called `SUPABASE_SERVICE_KEY` (supabase: project settings > api keys > secret key). without it, files just stay on github.
+- the editor uploads straight to supabase when you're signed in to submissions.
+- run `supabase-media.sql` once so admins can upload from the editor.

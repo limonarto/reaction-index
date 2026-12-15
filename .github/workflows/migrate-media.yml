@@ -1,0 +1,31 @@
+name: move media to supabase
+on:
+  push:
+    branches: [main]
+    paths: ['media/**', 'scripts/to-supabase.mjs', '.github/workflows/migrate-media.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: reactions
+  cancel-in-progress: false
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/to-supabase.mjs
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      - name: commit
+        run: |
+          git config user.name "reaction-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A reactions.json media
+          git diff --cached --quiet && exit 0
+          git commit -m "move media to supabase"
+          git pull --rebase -q
+          git push
