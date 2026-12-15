@@ -58,10 +58,10 @@ main{padding:30px 0 40px}
 .it .n{margin-top:7px;font-weight:700;letter-spacing:-.01em}
 .it .s{color:var(--soft);font-size:13px}
 .it:hover .m{outline:2px solid #fff;outline-offset:-2px}
-.stk{position:absolute;top:-8px;right:-6px;width:58px;height:58px;display:grid;place-items:center;background:#ffe94d;color:var(--blue);font-size:12px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.01em;transform:rotate(-12deg);transition:transform .15s;clip-path:polygon(50% 0,59% 12%,73% 5%,76% 20%,91% 19%,86% 34%,100% 41%,89% 52%,98% 65%,83% 70%,84% 86%,69% 84%,62% 98%,50% 89%,38% 98%,31% 84%,16% 86%,17% 70%,2% 65%,11% 52%,0 41%,14% 34%,9% 19%,24% 20%,27% 5%,41% 12%)}
-.stk:hover{transform:rotate(-4deg) scale(1.08)}
-.stk:active{transform:rotate(-4deg) scale(.95)}
-.stk.done{background:#fff}
+.stk{position:absolute;top:5px;right:5px;z-index:1;width:42px;height:42px;display:grid;place-items:center;background:#ffe94d;color:var(--blue);font-size:10px;font-weight:800;line-height:1;text-align:center;transform:rotate(-12deg);clip-path:polygon(50% 0,59% 12%,73% 5%,76% 20%,91% 19%,86% 34%,100% 41%,89% 52%,98% 65%,83% 70%,84% 86%,69% 84%,62% 98%,50% 89%,38% 98%,31% 84%,16% 86%,17% 70%,2% 65%,11% 52%,0 41%,14% 34%,9% 19%,24% 20%,27% 5%,41% 12%)}
+.stk.done{background:#000;color:#fff}
+.stk:hover{background:#000;color:#ffe94d}
+
 
 .empty{padding:clamp(20px,8vh,90px) 0 60px;max-width:560px;font-size:17px}
 .empty p{margin:0 0 12px;font:800 clamp(32px,4.4vw,52px)/.95 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.04em}
@@ -213,7 +213,7 @@ function tile(r){
   const u=esc(mediaUrl(r));
   const k=kind(r);
   const m=(isVid(r)?`<video src="${u}#t=0.1" muted loop playsinline preload="metadata"></video>`:`<img src="${u}" alt="${esc(r.name)}" loading="lazy">`)+(k==='image'?'':`<span class="v">${k}</span>`);
-  const stk=k==='image'?'copy!':k==='gif'?'save gif':'save clip';
+  const stk=k==='image'?'copy':'save';
   return `<div class="it" data-id="${esc(r.id)}"><button class="open" type="button"><span class="m">${m}</span><span class="n">${esc(r.name)}</span>${r.who?`<span class="s">${esc(r.who)}</span>`:''}</button><button class="stk" type="button" data-stk title="${k==='image'?'copy image':'save '+k}">${stk}</button></div>`;
 }
 function render(){
@@ -303,7 +303,7 @@ $('grid').addEventListener('click',async e=>{
   if(s.dataset.busy)return;s.dataset.busy=1;
   const label=s.textContent,msg=kind(r)==='image'?await copyR(r):await saveR(r);
   const ok=/^(copied|saved)/i.test(msg);
-  s.textContent=ok?(kind(r)==='image'?'copied!!':'saved!!'):'try again 😭';s.classList.toggle('done',ok);
+  s.textContent=ok?(kind(r)==='image'?'copied':'saved'):'oops';s.classList.toggle('done',ok);
   if(!ok)s.title=msg;
   setTimeout(()=>{s.textContent=label;s.classList.remove('done');delete s.dataset.busy},1600);
 });
