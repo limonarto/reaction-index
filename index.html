@@ -177,7 +177,7 @@ const safe=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
 
 // to let people upload straight from the site with no account, fill these in
 // from supabase: project settings > api. the anon key is meant to be public.
-const SB={url:'',key:''};
+const SB={url:'https://igflizphpexulpidxtfr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnZmxpenBocGV4dWxwaWR4dGZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDIzMTEsImV4cCI6MjExMjkxODMxMX0.HTVcIZbb3YnKI8T6ICT2I-OaXDZ19FzyC2EHjg1L2Ik'};
 const sbOn=!!(SB.url&&SB.key);
 
 // repo is read from the github pages address: owner.github.io/repo
