@@ -57,4 +57,4 @@ pics and clips are stored in supabase storage (bucket `media`, folder `lib/`). a
 
 ## suggestions
 
-`/suggest.html` lets anyone paste x post links (any amount, even mixed into other text). everyone can see the full list; only admins can change or remove entries. run `supabase-suggest.sql` once to set it up. in the editor, "import x links → load new suggestions" fills the box with every new one, and importing marks them as picked up.
+`/suggest.html` lets anyone paste x post links (any amount, even mixed into other text). only admins can see, change or remove them; visitors can only send. run `supabase-suggest.sql` once to set it up. in the editor, "import x links → load new suggestions" fills the box with every new one, and importing marks them as picked up.

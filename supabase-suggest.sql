@@ -1,5 +1,5 @@
 -- run this once in supabase: sql editor > new query > run
--- a public list of suggested x posts: anyone can add and read, only admins can change or remove.
+-- suggested x posts: anyone can add, only admins can see, change or remove them.
 
 create table if not exists public.suggestions (
   id bigint generated always as identity primary key,
@@ -13,8 +13,10 @@ alter table public.suggestions enable row level security;
 drop policy if exists "anyone can suggest" on public.suggestions;
 create policy "anyone can suggest" on public.suggestions for insert to anon, authenticated with check (status = 'new');
 
+-- only admins can see the list. visitors can send links but never read them back.
 drop policy if exists "anyone can read suggestions" on public.suggestions;
-create policy "anyone can read suggestions" on public.suggestions for select to anon, authenticated using (true);
+drop policy if exists "admins read suggestions" on public.suggestions;
+create policy "admins read suggestions" on public.suggestions for select to authenticated using (public.is_admin());
 
 drop policy if exists "admins change suggestions" on public.suggestions;
 create policy "admins change suggestions" on public.suggestions for update to authenticated using (public.is_admin()) with check (public.is_admin());

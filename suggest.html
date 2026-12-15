@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>suggest posts · reaction index</title>
-<meta name="description" content="paste links to x posts with good reaction pics and clips. everyone can see what's been suggested.">
+<meta name="description" content="paste links to x posts with good reaction pics and clips for the reaction index.">
 <meta name="theme-color" content="#1f2bff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2bff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='white' text-anchor='middle'%3Eri%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,27 +36,11 @@ textarea:focus{outline:2px solid #fff;outline-offset:3px}
 .btn:disabled{opacity:.5;cursor:default;background:#fff}
 .note{font-size:14px;color:var(--soft);min-height:20px}
 .found{font-size:13px;color:var(--soft)}
-h2{font:800 28px/1 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.03em;margin:48px 0 6px}
-.meta{font-size:13px;color:var(--soft);margin:0 0 12px;display:flex;gap:16px;flex-wrap:wrap}
-.meta button{color:var(--soft);min-height:28px}
-.meta button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:3px}
-ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-li a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li time{color:var(--soft);font-size:13px;white-space:nowrap}
-.st{font-size:12px;font-weight:700;padding:2px 8px;white-space:nowrap}
-.st.new{background:rgba(255,255,255,.16)}
-.st.picked{background:#fff;color:var(--blue)}
-.st.in{background:#ffe94d;color:#000}
-.st.skipped{color:var(--soft);text-decoration:line-through}
-.more{margin-top:14px;color:var(--soft);font-size:14px}
 @media(max-width:760px){
  .shell{grid-template-columns:minmax(0,1fr);gap:0}
  aside{position:static;padding-bottom:4px;gap:12px}
  .mark{font-size:clamp(48px,15vw,72px)}
  main{padding-top:10px}
- li{grid-template-columns:minmax(0,1fr) auto}
- li time{display:none}
 }
 </style>
 </head>
@@ -69,30 +53,22 @@ li time{color:var(--soft);font-size:13px;white-space:nowrap}
   </aside>
   <main>
     <h1>suggest posts</h1>
-    <p class="lede">know a post with a good reaction pic or clip? paste the link. paste as many as you want at once, even a whole messy note. every suggestion is listed below for everyone to see.</p>
+    <p class="lede">know a post with a good reaction pic or clip? paste the link. paste as many as you want at once, even a whole messy note. links already in the index are skipped.</p>
     <form id="f" novalidate>
       <textarea id="links" placeholder="https://x.com/someone/status/1234567890&#10;https://x.com/someone/status/9876543210" aria-label="Links to X posts"></textarea>
       <div class="found" id="found" aria-live="polite"></div>
       <div class="go"><button class="btn" id="go" type="submit">send links</button><span class="note" id="note" aria-live="polite"></span></div>
     </form>
 
-    <h2>every suggestion</h2>
-    <div class="meta"><span id="count">loading</span>
-      <span><button type="button" data-v="all" aria-pressed="true">all</button> / <button type="button" data-v="new" aria-pressed="false">waiting</button> / <button type="button" data-v="done" aria-pressed="false">picked up</button></span>
-    </div>
-    <ol id="list"></ol>
-    <div class="more" id="more"></div>
   </main>
 </div>
 
 <script>
 {
 const $=s=>document.getElementById(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const SB={url:'https://igflizphpexulpidxtfr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnZmxpenBocGV4dWxwaWR4dGZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDIzMTEsImV4cCI6MjExMjkxODMxMX0.HTVcIZbb3YnKI8T6ICT2I-OaXDZ19FzyC2EHjg1L2Ik'};
 const H={apikey:SB.key,authorization:'Bearer '+SB.key};
 const MAX=300;
-let all=[],inIndex=new Set(),view='all';
 
 // pulls x post links out of any pasted text, one per post
 function parse(text){
@@ -110,54 +86,26 @@ $('links').addEventListener('input',()=>{
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const note=$('note');
-  let rows=parse($('links').value).slice(0,MAX);
+  const rows=parse($('links').value).slice(0,MAX);
   if(!rows.length){note.textContent='no x post links found in that.';return}
-  const known=new Set(all.map(s=>s.post_id));
-  const fresh=rows.filter(r=>!known.has(r.post_id)&&!inIndex.has(r.post_id));
-  const dupes=rows.length-fresh.length;
-  if(!fresh.length){note.textContent=`all ${rows.length} were already suggested or are already in the index.`;return}
+  const fresh=rows.filter(r=>!inIndex.has(r.post_id));
+  const there=rows.length-fresh.length;
+  if(!fresh.length){note.textContent=rows.length>1?`all ${rows.length} are already in the index.`:'that one is already in the index.';return}
   $('go').disabled=true;note.textContent='sending…';
   try{
-    // ignore-duplicates: if someone else just sent the same post, it's skipped instead of failing
+    // ignore-duplicates: a post someone already suggested is skipped instead of failing
     const r=await fetch(`${SB.url}/rest/v1/suggestions?on_conflict=post_id`,{method:'POST',headers:{...H,'content-type':'application/json',prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(fresh)});
     if(!r.ok)throw new Error();
     $('links').value='';$('found').textContent='';
-    note.textContent=`thanks! sent ${fresh.length} link${fresh.length>1?'s':''}${dupes?`, ${dupes} ${dupes>1?'were':'was'} already there`:''}.`;
-    await load();
+    note.textContent=`thanks! sent ${fresh.length} link${fresh.length>1?'s':''}${there?`, skipped ${there} already in the index`:''}.`;
   }catch{note.textContent='that didn’t go through. try again in a minute.'}
   $('go').disabled=false;
 });
 
-function status(s){
-  if(inIndex.has(s.post_id))return ['in','in the index'];
-  if(s.status==='picked')return ['picked','picked up'];
-  if(s.status==='skipped')return ['skipped','skipped'];
-  return ['new','waiting'];
-}
-function render(){
-  const list=all.filter(s=>view==='all'||(view==='new'?status(s)[0]==='new':status(s)[0]!=='new'));
-  const shown=list.slice(0,500);
-  $('list').innerHTML=shown.map(s=>{const [c,t]=status(s);const d=new Date(s.created_at);
-    return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace('https://',''))}</a><time datetime="${esc(s.created_at)}">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time><span class="st ${c}">${t}</span></li>`}).join('');
-  const waiting=all.filter(s=>status(s)[0]==='new').length;
-  $('count').textContent=`${all.length} suggested, ${waiting} waiting`;
-  $('more').textContent=list.length>shown.length?`showing the newest ${shown.length} of ${list.length}.`:(!list.length?'nothing here yet.':'');
-}
-document.querySelector('.meta').addEventListener('click',e=>{
-  const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;
-  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();
-});
-
-async function load(){
-  const [sug,idx]=await Promise.all([
-    fetch(`${SB.url}/rest/v1/suggestions?select=post_id,url,status,created_at&order=created_at.desc&limit=5000`,{headers:H}).then(r=>r.ok?r.json():Promise.reject()),
-    fetch('reactions.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]),
-  ]);
-  all=sug;
+let inIndex=new Set();
+fetch('reactions.json',{cache:'no-cache'}).then(r=>r.json()).then(idx=>{
   inIndex=new Set(idx.map(r=>(String(r.src||'').match(/status\/(\d+)/)||[])[1]).filter(Boolean));
-  render();
-}
-load().catch(()=>{$('count').textContent='couldn’t load the list. refresh to try again.'});
+}).catch(()=>{});
 }
 </script>
 </body>
